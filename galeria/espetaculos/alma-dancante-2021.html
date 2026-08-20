@@ -91,7 +91,50 @@
     min-height:78px;
   }
 }
-</style></head><body><header class="site-header"><div class="container nav"><a class="brand" href="../../index.html"><img alt="Bliss Escola de Dança" src="../../assets/logo-horizontal.png"/></a><a class="back" href="../index.html">← Todos os espetáculos</a></div></header><main><section class="hero"><div class="hero-cover" data-cover="../midia/alma-dancante-2021/capa"></div><div class="container hero-copy"><div class="eyebrow">Espetáculo · 2021</div><h1>ALMA DANÇANTE</h1><p>Galeria de fotos e vídeos da Bliss Escola de Dança.</p></div></section><section class="media-section" id="photoSection"><div class="container"><div class="section-head"><div><div class="eyebrow" style="color:var(--purple)">Memórias em cena</div><h2>Fotos</h2></div><p>Momentos, movimentos e encontros registrados no palco.</p></div><div class="photo-grid" id="photoGrid"></div></div></section><section class="media-section alt" id="videoSection"><div class="container"><div class="section-head"><div><div class="eyebrow" style="color:var(--coral)">Movimento e música</div><h2>Vídeos</h2></div><p>Cenas e apresentações para reviver a emoção do espetáculo.</p></div><div class="video-grid" id="videoGrid"></div></div></section><section aria-labelledby="otherShowsTitle" class="other-shows"><div class="container"><div class="other-shows-head"><div><div class="eyebrow" style="color:var(--purple)">Continue a história</div><h2 id="otherShowsTitle">Conheça os outros espetáculos</h2></div><p>Navegue pelas memórias, coreografias e encontros que marcaram a trajetória da Bliss.</p></div><div class="other-shows-grid"><a aria-label="Abrir galeria do espetáculo ABRAÇO, 2019" class="other-show-link" data-cover-base="../midia/abraco-2019/capa" href="abraco-2019.html"><span class="other-show-year">2019</span><strong class="other-show-name">ABRAÇO</strong></a><a aria-label="Abrir galeria do espetáculo (re)Encontro, 2022" class="other-show-link" data-cover-base="../midia/reencontro-2022/capa" href="reencontro-2022.html"><span class="other-show-year">2022</span><strong class="other-show-name">(re)Encontro</strong></a><a aria-label="Abrir galeria do espetáculo Elo, 2023" class="other-show-link" data-cover-base="../midia/elo-2023/capa" href="elo-2023.html"><span class="other-show-year">2023</span><strong class="other-show-name">Elo</strong></a><a aria-label="Abrir galeria do espetáculo Estações, 2024" class="other-show-link" data-cover-base="../midia/estacoes-2024/capa" href="estacoes-2024.html"><span class="other-show-year">2024</span><strong class="other-show-name">Estações</strong></a><a aria-label="Abrir galeria do espetáculo Cine Bliss, 2025" class="other-show-link" data-cover-base="../midia/cine-bliss-2025/capa" href="cine-bliss-2025.html"><span class="other-show-year">2025</span><strong class="other-show-name">Cine Bliss</strong></a></div></div></section></main><footer><div class="container footer"><img alt="Bliss Escola de Dança" src="../../assets/logo-horizontal.png"/><p>Rua Álvares Maciel, 59 — Belo Horizonte/MG<br/>@blissescoladedanca</p></div></footer><div aria-label="Visualização das fotos" aria-modal="true" class="lightbox" id="lightbox" role="dialog"><button aria-label="Fechar galeria" class="lightbox-close" type="button">×</button><button aria-label="Foto anterior" class="lightbox-nav lightbox-prev" type="button">‹</button><figure class="lightbox-figure"><img alt="Foto ampliada"/><figcaption aria-live="polite" class="lightbox-counter"></figcaption></figure><button aria-label="Próxima foto" class="lightbox-nav lightbox-next" type="button">›</button></div><script>
+
+
+/* Créditos de fotografia — V30 */
+.spectacle-credit{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:7px;
+  margin:12px 0 18px;
+  color:#6f6875;
+  font-size:.88rem;
+  line-height:1.45;
+}
+.spectacle-credit-label{
+  font-weight:900;
+  color:var(--purple);
+}
+.spectacle-credit-label::after{
+  content:" ·";
+}
+.spectacle-credit-person{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+}
+.spectacle-credit-link{
+  color:inherit;
+  font-weight:800;
+  text-decoration:none;
+}
+.spectacle-credit-link:hover{
+  color:var(--purple);
+  text-decoration:underline;
+}
+.spectacle-credit-note{
+  font-weight:700;
+}
+@media(max-width:640px){
+  .spectacle-credit{
+    font-size:.82rem;
+    margin-top:10px;
+  }
+}
+</style></head><body><header class="site-header"><div class="container nav"><a class="brand" href="../../index.html"><img alt="Bliss Escola de Dança" src="../../assets/logo-horizontal.png"/></a><a class="back" href="../index.html">← Todos os espetáculos</a></div></header><main><section class="hero"><div class="hero-cover" data-cover="../midia/alma-dancante-2021/capa"></div><div class="container hero-copy"><div class="eyebrow">Espetáculo · 2021</div><h1>ALMA DANÇANTE</h1><div class="spectacle-credit"><span class="spectacle-credit-label">Registros</span><span class="spectacle-credit-note">por alunos e amigos</span></div><p>Galeria de fotos e vídeos da Bliss Escola de Dança.</p></div></section><section class="media-section" id="photoSection"><div class="container"><div class="section-head"><div><div class="eyebrow" style="color:var(--purple)">Memórias em cena</div><h2>Fotos</h2></div><p>Momentos, movimentos e encontros registrados no palco.</p></div><div class="photo-grid" id="photoGrid"></div></div></section><section class="media-section alt" id="videoSection"><div class="container"><div class="section-head"><div><div class="eyebrow" style="color:var(--coral)">Movimento e música</div><h2>Vídeos</h2></div><p>Cenas e apresentações para reviver a emoção do espetáculo.</p></div><div class="video-grid" id="videoGrid"></div></div></section><section aria-labelledby="otherShowsTitle" class="other-shows"><div class="container"><div class="other-shows-head"><div><div class="eyebrow" style="color:var(--purple)">Continue a história</div><h2 id="otherShowsTitle">Conheça os outros espetáculos</h2></div><p>Navegue pelas memórias, coreografias e encontros que marcaram a trajetória da Bliss.</p></div><div class="other-shows-grid"><a aria-label="Abrir galeria do espetáculo ABRAÇO, 2019" class="other-show-link" data-cover-base="../midia/abraco-2019/capa" href="abraco-2019.html"><span class="other-show-year">2019</span><strong class="other-show-name">ABRAÇO</strong></a><a aria-label="Abrir galeria do espetáculo (re)Encontro, 2022" class="other-show-link" data-cover-base="../midia/reencontro-2022/capa" href="reencontro-2022.html"><span class="other-show-year">2022</span><strong class="other-show-name">(re)Encontro</strong></a><a aria-label="Abrir galeria do espetáculo Elo, 2023" class="other-show-link" data-cover-base="../midia/elo-2023/capa" href="elo-2023.html"><span class="other-show-year">2023</span><strong class="other-show-name">Elo</strong></a><a aria-label="Abrir galeria do espetáculo Estações, 2024" class="other-show-link" data-cover-base="../midia/estacoes-2024/capa" href="estacoes-2024.html"><span class="other-show-year">2024</span><strong class="other-show-name">Estações</strong></a><a aria-label="Abrir galeria do espetáculo Cine Bliss, 2025" class="other-show-link" data-cover-base="../midia/cine-bliss-2025/capa" href="cine-bliss-2025.html"><span class="other-show-year">2025</span><strong class="other-show-name">Cine Bliss</strong></a></div></div></section></main><footer><div class="container footer"><img alt="Bliss Escola de Dança" src="../../assets/logo-horizontal.png"/><p>Rua Álvares Maciel, 59 — Belo Horizonte/MG<br/>@blissescoladedanca</p></div></footer><div aria-label="Visualização das fotos" aria-modal="true" class="lightbox" id="lightbox" role="dialog"><button aria-label="Fechar galeria" class="lightbox-close" type="button">×</button><button aria-label="Foto anterior" class="lightbox-nav lightbox-prev" type="button">‹</button><figure class="lightbox-figure"><img alt="Foto ampliada"/><figcaption aria-live="polite" class="lightbox-counter"></figcaption></figure><button aria-label="Próxima foto" class="lightbox-nav lightbox-next" type="button">›</button></div><script>
 async function setOtherShowCovers(){
   const exts=['jpg','jpeg','png','webp','JPG','JPEG','PNG','WEBP'];
   const cards=[...document.querySelectorAll('.other-show-link[data-cover-base]')];

@@ -1643,6 +1643,26 @@
 .hero-photo-slide img:not([src]){
   visibility:hidden;
 }
+
+
+/* Crédito dos fotógrafos no carrossel da home — V30 */
+.hero-photo-caption{
+  right:24px;
+}
+.hero-photo-credit{
+  display:block;
+  margin-top:4px;
+  max-width:92%;
+  font-size:.72rem;
+  line-height:1.35;
+  font-weight:700;
+  opacity:.82;
+}
+@media(max-width:640px){
+  .hero-photo-credit{
+    font-size:.68rem;
+  }
+}
 </style>
 </head>
 <body>
@@ -2080,12 +2100,12 @@ const heroPhotoDots=document.getElementById('heroPhotoDots');
 const heroPhotoCarousel=document.getElementById('heroPhotoCarousel');
 
 const heroShows=[
-  {name:'ABRAÇO',year:'2019',folder:'abraco-2019'},
-  {name:'ALMA DANÇANTE',year:'2021',folder:'alma-dancante-2021'},
-  {name:'(re)Encontro',year:'2022',folder:'reencontro-2022'},
-  {name:'Elo',year:'2023',folder:'elo-2023'},
-  {name:'Estações',year:'2024',folder:'estacoes-2024'},
-  {name:'Cine Bliss',year:'2025',folder:'cine-bliss-2025'}
+  {name:'ABRAÇO',year:'2019',folder:'abraco-2019',credit:'Hedgard Moraes · @hdmoraesfoto'},
+  {name:'ALMA DANÇANTE',year:'2021',folder:'alma-dancante-2021',credit:'Registros por alunos e amigos'},
+  {name:'(re)Encontro',year:'2022',folder:'reencontro-2022',credit:'Hedgard Moraes · @hdmoraesfoto'},
+  {name:'Elo',year:'2023',folder:'elo-2023',credit:'Registros por alunos e amigos'},
+  {name:'Estações',year:'2024',folder:'estacoes-2024',credit:'Hedgard Moraes · @hdmoraesfoto · Felipe Deslandes · @felipedeslandes'},
+  {name:'Cine Bliss',year:'2025',folder:'cine-bliss-2025',credit:'Rodrigo Sgarbi · @rodrigosgarbi_'}
 ];
 
 function heroShuffle(list){
@@ -2137,7 +2157,7 @@ function makeHeroSlide(item,index){
 
   const caption=document.createElement('div');
   caption.className='hero-photo-caption';
-  caption.innerHTML='<small>'+item.show.year+'</small><strong>'+item.show.name+'</strong>';
+  caption.innerHTML='<small>'+item.show.year+'</small><strong>'+item.show.name+'</strong><span class="hero-photo-credit">'+item.show.credit+'</span>';
 
   slide.appendChild(img);
   slide.appendChild(caption);
@@ -2150,7 +2170,7 @@ function updateSlideIdentity(slide,item){
   slide.href='galeria/espetaculos/'+item.show.folder+'.html';
   slide.setAttribute('aria-label','Abrir o espetáculo '+item.show.name);
   if(img)img.alt='Foto do espetáculo '+item.show.name;
-  if(caption)caption.innerHTML='<small>'+item.show.year+'</small><strong>'+item.show.name+'</strong>';
+  if(caption)caption.innerHTML='<small>'+item.show.year+'</small><strong>'+item.show.name+'</strong><span class="hero-photo-credit">'+item.show.credit+'</span>';
 }
 
 function tryFirstFallback(position){
