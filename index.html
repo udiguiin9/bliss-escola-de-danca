@@ -2098,7 +2098,7 @@ document.addEventListener('pointerup', stopMeterFill);
 
 renderMeter();
 
-/* Carrossel que descobre as fotos reais — V32 */
+/* Carrossel com detecção leve de padrão por espetáculo — V33 */
 const heroPhotoTrack=document.getElementById('heroPhotoTrack');
 const heroPhotoPrev=document.getElementById('heroPhotoPrev');
 const heroPhotoNext=document.getElementById('heroPhotoNext');
@@ -2123,12 +2123,7 @@ function heroShuffle(list){
   return arr;
 }
 
-function heroUrl(show,number){
-  return 'galeria/midia/'+show.folder+'/foto ('+number+').JPG';
-}
-
-/* Verifica se o arquivo existe sem baixar a foto inteira. */
-async function heroFileExists(url){
+async function heroHeadExists(url){
   try{
     const response=await fetch(url,{
       method:'HEAD',
@@ -2140,21 +2135,77 @@ async function heroFileExists(url){
   }
 }
 
-/* Como a numeração é contínua, encerra ao encontrar o primeiro número ausente. */
-async function heroDiscoverShowPhotos(show){
-  const items=[];
+/* Cada padrão é testado SOMENTE na primeira foto.
+   Depois de encontrado, o espetáculo usa apenas aquele padrão. */
+function heroPatternCandidates(show){
+  const base='galeria/midia/'+show.folder+'/';
 
-  for(let number=1;number<=100;number++){
-    const url=heroUrl(show,number);
-    const exists=await heroFileExists(url);
+  return [
+    {
+      first:base+'foto (1).JPG',
+      file:n=>base+'foto ('+n+').JPG'
+    },
+    {
+      first:base+'foto (1).jpg',
+      file:n=>base+'foto ('+n+').jpg'
+    },
+    {
+      first:base+'foto (01).JPG',
+      file:n=>base+'foto ('+String(n).padStart(2,'0')+').JPG'
+    },
+    {
+      first:base+'foto (01).jpg',
+      file:n=>base+'foto ('+String(n).padStart(2,'0')+').jpg'
+    },
+    {
+      first:base+'foto-01.JPG',
+      file:n=>base+'foto-'+String(n).padStart(2,'0')+'.JPG'
+    },
+    {
+      first:base+'foto-01.jpg',
+      file:n=>base+'foto-'+String(n).padStart(2,'0')+'.jpg'
+    },
+    {
+      first:base+'foto-01.JPEG',
+      file:n=>base+'foto-'+String(n).padStart(2,'0')+'.JPEG'
+    },
+    {
+      first:base+'foto-01.jpeg',
+      file:n=>base+'foto-'+String(n).padStart(2,'0')+'.jpeg'
+    }
+  ];
+}
 
-    if(!exists)break;
+async function heroDetectShowPattern(show){
+  for(const pattern of heroPatternCandidates(show)){
+    if(await heroHeadExists(pattern.first)){
+      return pattern;
+    }
+  }
+  return null;
+}
 
-    items.push({
+/* Para a home basta confirmar até 3 fotos por espetáculo.
+   Isso gera variedade sem fazer dezenas de buscas. */
+async function heroDiscoverShowItems(show){
+  const pattern=await heroDetectShowPattern(show);
+  if(!pattern)return [];
+
+  const items=[
+    {
       show,
-      number,
-      url
-    });
+      number:1,
+      url:pattern.file(1)
+    }
+  ];
+
+  for(let number=2;number<=3;number++){
+    const url=pattern.file(number);
+    if(await heroHeadExists(url)){
+      items.push({show,number,url});
+    }else{
+      break;
+    }
   }
 
   return items;
@@ -2176,12 +2227,10 @@ function makeHeroSlide(item,index){
   img.decoding='async';
 
   if(index===0){
-    /* A primeira imagem aparece com prioridade máxima. */
     img.loading='eager';
     img.fetchPriority='high';
     img.src=item.url;
   }else{
-    /* As outras ainda não têm src: não são baixadas. */
     img.loading='lazy';
     img.dataset.src=item.url;
   }
@@ -2195,37 +2244,36 @@ function makeHeroSlide(item,index){
   return slide;
 }
 
-function buildHeroSelection(allItems){
+function buildHeroSelection(items){
   const grouped=new Map();
 
-  allItems.forEach(item=>{
+  items.forEach(item=>{
     if(!grouped.has(item.show.folder)){
       grouped.set(item.show.folder,[]);
     }
     grouped.get(item.show.folder).push(item);
   });
 
-  const selected=[];
+  const selection=[];
 
-  /* Primeiro coloca pelo menos uma foto de cada espetáculo disponível. */
-  heroShuffle([...grouped.values()]).forEach(list=>{
-    const photo=heroShuffle(list)[0];
-    if(photo)selected.push(photo);
+  /* Garante primeiro uma foto de cada espetáculo encontrado. */
+  heroShuffle([...grouped.values()]).forEach(group=>{
+    const first=heroShuffle(group)[0];
+    if(first)selection.push(first);
   });
 
-  /* Completa até 12 imagens com fotos reais e variadas. */
-  const used=new Set(selected.map(item=>item.url));
-  const remaining=heroShuffle(allItems.filter(item=>!used.has(item.url)));
+  /* Completa com as demais fotos confirmadas. */
+  const used=new Set(selection.map(item=>item.url));
+  const rest=heroShuffle(items.filter(item=>!used.has(item.url)));
 
-  for(const item of remaining){
-    if(selected.length>=12)break;
-    selected.push(item);
-  }
+  rest.forEach(item=>selection.push(item));
 
-  return heroShuffle(selected);
+  return heroShuffle(selection);
 }
 
-function heroRenderSlides(items){
+function renderHeroSlides(items){
+  if(!heroPhotoTrack)return;
+
   heroPhotoTrack.innerHTML='';
   heroPhotoDots.innerHTML='';
 
@@ -2286,7 +2334,6 @@ function loadHeroSlide(index){
   });
 }
 
-/* Carrega somente a próxima imagem, não todas. */
 async function preloadHeroSlide(index){
   const slides=[...heroPhotoTrack.querySelectorAll('.hero-photo-slide')];
   if(!slides.length)return;
@@ -2304,8 +2351,16 @@ async function showHeroPhoto(index){
 
   heroLoading=true;
 
-  const target=(index+slides.length)%slides.length;
-  const ok=await loadHeroSlide(target);
+  let target=(index+slides.length)%slides.length;
+  let attempts=0;
+  let ok=false;
+
+  while(attempts<slides.length){
+    ok=await loadHeroSlide(target);
+    if(ok)break;
+    target=(target+1)%slides.length;
+    attempts++;
+  }
 
   if(ok){
     heroPhotoIndex=target;
@@ -2342,39 +2397,23 @@ function stopHeroPhotoAuto(){
 async function initHeroPhotoCarousel(){
   if(!heroPhotoTrack)return;
 
-  /* Primeiro verifica somente foto (1).JPG dos seis espetáculos em paralelo.
-     Isso faz a primeira imagem aparecer rápido. */
-  const firstChecks=await Promise.all(
-    heroShows.map(async show=>{
-      const url=heroUrl(show,1);
-      const exists=await heroFileExists(url);
-      return exists ? {show,number:1,url} : null;
-    })
+  /* Os seis espetáculos são detectados em paralelo. */
+  const groups=await Promise.all(
+    heroShows.map(show=>heroDiscoverShowItems(show))
   );
 
-  const firstValid=heroShuffle(firstChecks.filter(Boolean));
+  heroItems=groups.flat();
 
-  if(!firstValid.length){
-    heroPhotoTrack.innerHTML='<div class="hero-photo-fallback">Nenhuma foto foi encontrada no padrão foto (1).JPG.</div>';
+  if(!heroItems.length){
+    heroPhotoTrack.innerHTML='<div class="hero-photo-fallback">Nenhuma foto dos espetáculos foi localizada.</div>';
+    if(heroPhotoPrev)heroPhotoPrev.style.display='none';
+    if(heroPhotoNext)heroPhotoNext.style.display='none';
     return;
   }
 
-  /* Exibe imediatamente uma primeira foto válida. */
-  heroRenderSlides([firstValid[0]]);
-
-  /* Descobre as demais fotos em segundo plano.
-     Cada espetáculo é analisado em paralelo e para no primeiro número ausente. */
-  const discovered=await Promise.all(
-    heroShows.map(show=>heroDiscoverShowPhotos(show))
-  );
-
-  heroItems=discovered.flat();
-
-  if(heroItems.length){
-    const selection=buildHeroSelection(heroItems);
-    heroRenderSlides(selection);
-    startHeroPhotoAuto();
-  }
+  const selection=buildHeroSelection(heroItems);
+  renderHeroSlides(selection);
+  startHeroPhotoAuto();
 }
 
 if(heroPhotoPrev){
