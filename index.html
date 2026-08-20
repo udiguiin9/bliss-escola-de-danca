@@ -2098,7 +2098,7 @@ document.addEventListener('pointerup', stopMeterFill);
 
 renderMeter();
 
-/* Carrossel otimizado e resistente a fotos ausentes — V31 */
+/* Carrossel que descobre as fotos reais — V32 */
 const heroPhotoTrack=document.getElementById('heroPhotoTrack');
 const heroPhotoPrev=document.getElementById('heroPhotoPrev');
 const heroPhotoNext=document.getElementById('heroPhotoNext');
@@ -2127,47 +2127,61 @@ function heroUrl(show,number){
   return 'galeria/midia/'+show.folder+'/foto ('+number+').JPG';
 }
 
-function buildHeroCandidates(){
-  const candidates=[];
-
-  /* Números menores primeiro aumentam muito a chance
-     de o arquivo existir nas galerias mais curtas. */
-  const numbers=[1,2,3,4,5,6,7,8];
-
-  heroShows.forEach(show=>{
-    numbers.forEach(number=>{
-      candidates.push({
-        show,
-        number,
-        url:heroUrl(show,number)
-      });
+/* Verifica se o arquivo existe sem baixar a foto inteira. */
+async function heroFileExists(url){
+  try{
+    const response=await fetch(url,{
+      method:'HEAD',
+      cache:'force-cache'
     });
-  });
-
-  return heroShuffle(candidates);
+    return response.ok;
+  }catch(error){
+    return false;
+  }
 }
 
+/* Como a numeração é contínua, encerra ao encontrar o primeiro número ausente. */
+async function heroDiscoverShowPhotos(show){
+  const items=[];
+
+  for(let number=1;number<=100;number++){
+    const url=heroUrl(show,number);
+    const exists=await heroFileExists(url);
+
+    if(!exists)break;
+
+    items.push({
+      show,
+      number,
+      url
+    });
+  }
+
+  return items;
+}
+
+let heroItems=[];
 let heroPhotoIndex=0;
 let heroPhotoAuto=null;
 let heroLoading=false;
-let firstPhotoFallbackPool=[];
 
 function makeHeroSlide(item,index){
   const slide=document.createElement('a');
   slide.className='hero-photo-slide'+(index===0?' active':'');
   slide.href='galeria/espetaculos/'+item.show.folder+'.html';
   slide.setAttribute('aria-label','Abrir o espetáculo '+item.show.name);
-  slide.dataset.state=index===0?'loading':'idle';
 
   const img=document.createElement('img');
   img.alt='Foto do espetáculo '+item.show.name;
   img.decoding='async';
 
   if(index===0){
+    /* A primeira imagem aparece com prioridade máxima. */
     img.loading='eager';
     img.fetchPriority='high';
     img.src=item.url;
   }else{
+    /* As outras ainda não têm src: não são baixadas. */
     img.loading='lazy';
     img.dataset.src=item.url;
   }
@@ -2181,160 +2195,90 @@ function makeHeroSlide(item,index){
   return slide;
 }
 
-function updateSlideIdentity(slide,item){
-  const img=slide.querySelector('img');
-  const caption=slide.querySelector('.hero-photo-caption');
+function buildHeroSelection(allItems){
+  const grouped=new Map();
 
-  slide.href='galeria/espetaculos/'+item.show.folder+'.html';
-  slide.setAttribute('aria-label','Abrir o espetáculo '+item.show.name);
+  allItems.forEach(item=>{
+    if(!grouped.has(item.show.folder)){
+      grouped.set(item.show.folder,[]);
+    }
+    grouped.get(item.show.folder).push(item);
+  });
 
-  if(img)img.alt='Foto do espetáculo '+item.show.name;
-  if(caption){
-    caption.innerHTML='<small>'+item.show.year+'</small><strong>'+item.show.name+'</strong><span class="hero-photo-credit">'+item.show.credit+'</span>';
+  const selected=[];
+
+  /* Primeiro coloca pelo menos uma foto de cada espetáculo disponível. */
+  heroShuffle([...grouped.values()]).forEach(list=>{
+    const photo=heroShuffle(list)[0];
+    if(photo)selected.push(photo);
+  });
+
+  /* Completa até 12 imagens com fotos reais e variadas. */
+  const used=new Set(selected.map(item=>item.url));
+  const remaining=heroShuffle(allItems.filter(item=>!used.has(item.url)));
+
+  for(const item of remaining){
+    if(selected.length>=12)break;
+    selected.push(item);
   }
+
+  return heroShuffle(selected);
 }
 
-/* A primeira foto precisa existir antes de permanecer visível.
-   Se a escolhida aleatoriamente falhar, tenta foto (1).JPG
-   dos outros espetáculos. */
-function tryFirstFallback(position){
-  const slide=heroPhotoTrack?.querySelector('.hero-photo-slide.active');
-  const img=slide?.querySelector('img');
-
-  if(!slide || !img)return;
-
-  if(position>=firstPhotoFallbackPool.length){
-    slide.dataset.state='failed';
-    return;
-  }
-
-  const item=firstPhotoFallbackPool[position];
-  updateSlideIdentity(slide,item);
-  slide.dataset.state='loading';
-
-  img.onload=()=>{
-    slide.dataset.state='loaded';
-    preloadHeroSlide(1);
-  };
-
-  img.onerror=()=>{
-    slide.dataset.state='failed';
-    img.removeAttribute('src');
-    tryFirstFallback(position+1);
-  };
-
-  img.src=item.url;
-}
-
-function renderHeroInitialSlides(){
-  if(!heroPhotoTrack)return;
-
+function heroRenderSlides(items){
   heroPhotoTrack.innerHTML='';
   heroPhotoDots.innerHTML='';
 
-  const firstPool=heroShuffle(
-    heroShows.map(show=>({
-      show,
-      number:1,
-      url:heroUrl(show,1)
-    }))
-  );
-
-  firstPhotoFallbackPool=firstPool;
-  const firstItem=firstPool[0];
-
-  const remaining=buildHeroCandidates().filter(item=>
-    !(item.show.folder===firstItem.show.folder && item.number===1)
-  );
-
-  const items=[firstItem,...remaining.slice(0,9)];
-
   items.forEach((item,index)=>{
-    const slide=makeHeroSlide(item,index);
-    heroPhotoTrack.appendChild(slide);
+    heroPhotoTrack.appendChild(makeHeroSlide(item,index));
 
     const dot=document.createElement('span');
     dot.className='hero-photo-dot'+(index===0?' active':'');
-    dot.dataset.index=String(index);
     heroPhotoDots.appendChild(dot);
   });
 
-  const firstSlide=heroPhotoTrack.querySelector('.hero-photo-slide.active');
-  const firstImg=firstSlide?.querySelector('img');
-
-  if(firstImg && firstSlide){
-    firstImg.addEventListener('load',()=>{
-      firstSlide.dataset.state='loaded';
-      preloadHeroSlide(1);
-    },{once:true});
-
-    firstImg.addEventListener('error',()=>{
-      firstSlide.dataset.state='failed';
-      firstImg.removeAttribute('src');
-      tryFirstFallback(1);
-    },{once:true});
-  }
-
   heroPhotoIndex=0;
-}
 
-function markSlideFailed(slide){
-  if(!slide)return;
-  slide.dataset.state='failed';
-
-  const img=slide.querySelector('img');
-  if(img){
-    img.removeAttribute('src');
-    delete img.dataset.src;
+  const firstImg=heroPhotoTrack.querySelector('.hero-photo-slide.active img');
+  if(firstImg){
+    if(firstImg.complete && firstImg.naturalWidth>0){
+      preloadHeroSlide(1);
+    }else{
+      firstImg.addEventListener('load',()=>preloadHeroSlide(1),{once:true});
+    }
   }
-
-  const slides=[...heroPhotoTrack.querySelectorAll('.hero-photo-slide')];
-  const index=slides.indexOf(slide);
-  const dot=heroPhotoDots.children[index];
-
-  /* O ponto correspondente também desaparece,
-     evitando indicar uma imagem que não existe. */
-  if(dot)dot.style.display='none';
 }
 
 function loadHeroSlide(index){
-  if(!heroPhotoTrack)return Promise.resolve(false);
-
   const slides=[...heroPhotoTrack.querySelectorAll('.hero-photo-slide')];
   const slide=slides[index];
-
   if(!slide)return Promise.resolve(false);
-
-  if(slide.dataset.state==='loaded'){
-    return Promise.resolve(true);
-  }
-
-  if(slide.dataset.state==='failed'){
-    return Promise.resolve(false);
-  }
 
   const img=slide.querySelector('img');
   if(!img)return Promise.resolve(false);
 
-  const src=img.dataset.src;
+  if(img.dataset.loaded==='1'){
+    return Promise.resolve(true);
+  }
 
-  if(!src){
-    /* Um src existente não significa que a imagem carregou.
-       Só aceitamos quando o estado foi explicitamente marcado como loaded. */
+  if(!img.dataset.src){
+    if(img.complete && img.naturalWidth>0){
+      img.dataset.loaded='1';
+      return Promise.resolve(true);
+    }
     return Promise.resolve(false);
   }
 
-  slide.dataset.state='loading';
+  const src=img.dataset.src;
 
   return new Promise(resolve=>{
     img.onload=()=>{
-      slide.dataset.state='loaded';
+      img.dataset.loaded='1';
       delete img.dataset.src;
       resolve(true);
     };
 
     img.onerror=()=>{
-      markSlideFailed(slide);
       resolve(false);
     };
 
@@ -2342,60 +2286,35 @@ function loadHeroSlide(index){
   });
 }
 
-/* Prepara apenas a próxima foto. Se ela não existir,
-   procura silenciosamente a próxima válida. */
+/* Carrega somente a próxima imagem, não todas. */
 async function preloadHeroSlide(index){
-  if(!heroPhotoTrack)return;
-
   const slides=[...heroPhotoTrack.querySelectorAll('.hero-photo-slide')];
   if(!slides.length)return;
 
-  let target=(index+slides.length)%slides.length;
-  let attempts=0;
-
-  while(attempts<slides.length){
-    if(slides[target].dataset.state==='loaded')return;
-
-    const ok=await loadHeroSlide(target);
-    if(ok)return;
-
-    target=(target+1)%slides.length;
-    attempts++;
-  }
+  const target=(index+slides.length)%slides.length;
+  await loadHeroSlide(target);
 }
 
-async function showHeroPhoto(index,direction=1){
+async function showHeroPhoto(index){
   if(heroLoading || !heroPhotoTrack)return;
 
   const slides=[...heroPhotoTrack.querySelectorAll('.hero-photo-slide')];
+  const dots=[...heroPhotoDots.children];
   if(!slides.length)return;
 
   heroLoading=true;
 
-  let target=(index+slides.length)%slides.length;
-  let attempts=0;
-  let found=false;
+  const target=(index+slides.length)%slides.length;
+  const ok=await loadHeroSlide(target);
 
-  while(attempts<slides.length){
-    const ok=await loadHeroSlide(target);
-
-    if(ok){
-      found=true;
-      break;
-    }
-
-    target=(target+direction+slides.length)%slides.length;
-    attempts++;
-  }
-
-  if(found){
+  if(ok){
     heroPhotoIndex=target;
 
     slides.forEach((slide,i)=>{
       slide.classList.toggle('active',i===heroPhotoIndex);
     });
 
-    [...heroPhotoDots.children].forEach((dot,i)=>{
+    dots.forEach((dot,i)=>{
       dot.classList.toggle('active',i===heroPhotoIndex);
     });
 
@@ -2407,8 +2326,9 @@ async function showHeroPhoto(index,direction=1){
 
 function startHeroPhotoAuto(){
   if(heroPhotoAuto)clearInterval(heroPhotoAuto);
+
   heroPhotoAuto=setInterval(()=>{
-    showHeroPhoto(heroPhotoIndex+1,1);
+    showHeroPhoto(heroPhotoIndex+1);
   },3500);
 }
 
@@ -2419,17 +2339,55 @@ function stopHeroPhotoAuto(){
   }
 }
 
+async function initHeroPhotoCarousel(){
+  if(!heroPhotoTrack)return;
+
+  /* Primeiro verifica somente foto (1).JPG dos seis espetáculos em paralelo.
+     Isso faz a primeira imagem aparecer rápido. */
+  const firstChecks=await Promise.all(
+    heroShows.map(async show=>{
+      const url=heroUrl(show,1);
+      const exists=await heroFileExists(url);
+      return exists ? {show,number:1,url} : null;
+    })
+  );
+
+  const firstValid=heroShuffle(firstChecks.filter(Boolean));
+
+  if(!firstValid.length){
+    heroPhotoTrack.innerHTML='<div class="hero-photo-fallback">Nenhuma foto foi encontrada no padrão foto (1).JPG.</div>';
+    return;
+  }
+
+  /* Exibe imediatamente uma primeira foto válida. */
+  heroRenderSlides([firstValid[0]]);
+
+  /* Descobre as demais fotos em segundo plano.
+     Cada espetáculo é analisado em paralelo e para no primeiro número ausente. */
+  const discovered=await Promise.all(
+    heroShows.map(show=>heroDiscoverShowPhotos(show))
+  );
+
+  heroItems=discovered.flat();
+
+  if(heroItems.length){
+    const selection=buildHeroSelection(heroItems);
+    heroRenderSlides(selection);
+    startHeroPhotoAuto();
+  }
+}
+
 if(heroPhotoPrev){
   heroPhotoPrev.addEventListener('click',e=>{
     e.preventDefault();
-    showHeroPhoto(heroPhotoIndex-1,-1);
+    showHeroPhoto(heroPhotoIndex-1);
   });
 }
 
 if(heroPhotoNext){
   heroPhotoNext.addEventListener('click',e=>{
     e.preventDefault();
-    showHeroPhoto(heroPhotoIndex+1,1);
+    showHeroPhoto(heroPhotoIndex+1);
   });
 }
 
@@ -2438,8 +2396,7 @@ if(heroPhotoCarousel){
   heroPhotoCarousel.addEventListener('mouseleave',startHeroPhotoAuto);
 }
 
-renderHeroInitialSlides();
-startHeroPhotoAuto();
+initHeroPhotoCarousel();
 </script>
 </body>
 </html>
