@@ -1663,6 +1663,12 @@
     font-size:.68rem;
   }
 }
+
+
+/* Falhas de imagem nunca aparecem no carrossel — V31 */
+.hero-photo-slide[data-state="failed"]{
+  display:none!important;
+}
 </style>
 </head>
 <body>
@@ -2092,7 +2098,7 @@ document.addEventListener('pointerup', stopMeterFill);
 
 renderMeter();
 
-/* Carrossel otimizado no hero — V28 DEMO */
+/* Carrossel otimizado e resistente a fotos ausentes — V31 */
 const heroPhotoTrack=document.getElementById('heroPhotoTrack');
 const heroPhotoPrev=document.getElementById('heroPhotoPrev');
 const heroPhotoNext=document.getElementById('heroPhotoNext');
@@ -2123,11 +2129,21 @@ function heroUrl(show,number){
 
 function buildHeroCandidates(){
   const candidates=[];
+
+  /* Números menores primeiro aumentam muito a chance
+     de o arquivo existir nas galerias mais curtas. */
+  const numbers=[1,2,3,4,5,6,7,8];
+
   heroShows.forEach(show=>{
-    for(let number=1;number<=8;number++){
-      candidates.push({show,number,url:heroUrl(show,number)});
-    }
+    numbers.forEach(number=>{
+      candidates.push({
+        show,
+        number,
+        url:heroUrl(show,number)
+      });
+    });
   });
+
   return heroShuffle(candidates);
 }
 
@@ -2141,6 +2157,7 @@ function makeHeroSlide(item,index){
   slide.className='hero-photo-slide'+(index===0?' active':'');
   slide.href='galeria/espetaculos/'+item.show.folder+'.html';
   slide.setAttribute('aria-label','Abrir o espetáculo '+item.show.name);
+  slide.dataset.state=index===0?'loading':'idle';
 
   const img=document.createElement('img');
   img.alt='Foto do espetáculo '+item.show.name;
@@ -2167,26 +2184,45 @@ function makeHeroSlide(item,index){
 function updateSlideIdentity(slide,item){
   const img=slide.querySelector('img');
   const caption=slide.querySelector('.hero-photo-caption');
+
   slide.href='galeria/espetaculos/'+item.show.folder+'.html';
   slide.setAttribute('aria-label','Abrir o espetáculo '+item.show.name);
+
   if(img)img.alt='Foto do espetáculo '+item.show.name;
-  if(caption)caption.innerHTML='<small>'+item.show.year+'</small><strong>'+item.show.name+'</strong><span class="hero-photo-credit">'+item.show.credit+'</span>';
+  if(caption){
+    caption.innerHTML='<small>'+item.show.year+'</small><strong>'+item.show.name+'</strong><span class="hero-photo-credit">'+item.show.credit+'</span>';
+  }
 }
 
+/* A primeira foto precisa existir antes de permanecer visível.
+   Se a escolhida aleatoriamente falhar, tenta foto (1).JPG
+   dos outros espetáculos. */
 function tryFirstFallback(position){
   const slide=heroPhotoTrack?.querySelector('.hero-photo-slide.active');
   const img=slide?.querySelector('img');
-  if(!slide || !img || position>=firstPhotoFallbackPool.length)return;
+
+  if(!slide || !img)return;
+
+  if(position>=firstPhotoFallbackPool.length){
+    slide.dataset.state='failed';
+    return;
+  }
 
   const item=firstPhotoFallbackPool[position];
   updateSlideIdentity(slide,item);
+  slide.dataset.state='loading';
 
   img.onload=()=>{
+    slide.dataset.state='loaded';
     preloadHeroSlide(1);
   };
+
   img.onerror=()=>{
+    slide.dataset.state='failed';
+    img.removeAttribute('src');
     tryFirstFallback(position+1);
   };
+
   img.src=item.url;
 }
 
@@ -2197,8 +2233,13 @@ function renderHeroInitialSlides(){
   heroPhotoDots.innerHTML='';
 
   const firstPool=heroShuffle(
-    heroShows.map(show=>({show,number:1,url:heroUrl(show,1)}))
+    heroShows.map(show=>({
+      show,
+      number:1,
+      url:heroUrl(show,1)
+    }))
   );
+
   firstPhotoFallbackPool=firstPool;
   const firstItem=firstPool[0];
 
@@ -2209,20 +2250,51 @@ function renderHeroInitialSlides(){
   const items=[firstItem,...remaining.slice(0,9)];
 
   items.forEach((item,index)=>{
-    heroPhotoTrack.appendChild(makeHeroSlide(item,index));
+    const slide=makeHeroSlide(item,index);
+    heroPhotoTrack.appendChild(slide);
 
     const dot=document.createElement('span');
     dot.className='hero-photo-dot'+(index===0?' active':'');
+    dot.dataset.index=String(index);
     heroPhotoDots.appendChild(dot);
   });
 
-  const firstImg=heroPhotoTrack.querySelector('.hero-photo-slide.active img');
-  if(firstImg){
-    firstImg.addEventListener('load',()=>preloadHeroSlide(1),{once:true});
-    firstImg.addEventListener('error',()=>tryFirstFallback(1),{once:true});
+  const firstSlide=heroPhotoTrack.querySelector('.hero-photo-slide.active');
+  const firstImg=firstSlide?.querySelector('img');
+
+  if(firstImg && firstSlide){
+    firstImg.addEventListener('load',()=>{
+      firstSlide.dataset.state='loaded';
+      preloadHeroSlide(1);
+    },{once:true});
+
+    firstImg.addEventListener('error',()=>{
+      firstSlide.dataset.state='failed';
+      firstImg.removeAttribute('src');
+      tryFirstFallback(1);
+    },{once:true});
   }
 
   heroPhotoIndex=0;
+}
+
+function markSlideFailed(slide){
+  if(!slide)return;
+  slide.dataset.state='failed';
+
+  const img=slide.querySelector('img');
+  if(img){
+    img.removeAttribute('src');
+    delete img.dataset.src;
+  }
+
+  const slides=[...heroPhotoTrack.querySelectorAll('.hero-photo-slide')];
+  const index=slides.indexOf(slide);
+  const dot=heroPhotoDots.children[index];
+
+  /* O ponto correspondente também desaparece,
+     evitando indicar uma imagem que não existe. */
+  if(dot)dot.style.display='none';
 }
 
 function loadHeroSlide(index){
@@ -2230,67 +2302,114 @@ function loadHeroSlide(index){
 
   const slides=[...heroPhotoTrack.querySelectorAll('.hero-photo-slide')];
   const slide=slides[index];
+
   if(!slide)return Promise.resolve(false);
+
+  if(slide.dataset.state==='loaded'){
+    return Promise.resolve(true);
+  }
+
+  if(slide.dataset.state==='failed'){
+    return Promise.resolve(false);
+  }
 
   const img=slide.querySelector('img');
   if(!img)return Promise.resolve(false);
 
-  if(!img.dataset.src){
-    return Promise.resolve(Boolean(img.currentSrc || img.src));
+  const src=img.dataset.src;
+
+  if(!src){
+    /* Um src existente não significa que a imagem carregou.
+       Só aceitamos quando o estado foi explicitamente marcado como loaded. */
+    return Promise.resolve(false);
   }
 
-  const src=img.dataset.src;
+  slide.dataset.state='loading';
 
   return new Promise(resolve=>{
     img.onload=()=>{
+      slide.dataset.state='loaded';
       delete img.dataset.src;
       resolve(true);
     };
+
     img.onerror=()=>{
-      delete img.dataset.src;
+      markSlideFailed(slide);
       resolve(false);
     };
+
     img.src=src;
   });
 }
 
-/* Carrega somente o slide seguinte, não o carrossel inteiro. */
-function preloadHeroSlide(index){
+/* Prepara apenas a próxima foto. Se ela não existir,
+   procura silenciosamente a próxima válida. */
+async function preloadHeroSlide(index){
+  if(!heroPhotoTrack)return;
+
   const slides=[...heroPhotoTrack.querySelectorAll('.hero-photo-slide')];
   if(!slides.length)return;
-  const target=(index+slides.length)%slides.length;
-  loadHeroSlide(target);
+
+  let target=(index+slides.length)%slides.length;
+  let attempts=0;
+
+  while(attempts<slides.length){
+    if(slides[target].dataset.state==='loaded')return;
+
+    const ok=await loadHeroSlide(target);
+    if(ok)return;
+
+    target=(target+1)%slides.length;
+    attempts++;
+  }
 }
 
 async function showHeroPhoto(index,direction=1){
   if(heroLoading || !heroPhotoTrack)return;
 
   const slides=[...heroPhotoTrack.querySelectorAll('.hero-photo-slide')];
-  const dots=[...heroPhotoDots.children];
   if(!slides.length)return;
 
   heroLoading=true;
+
   let target=(index+slides.length)%slides.length;
   let attempts=0;
+  let found=false;
 
   while(attempts<slides.length){
     const ok=await loadHeroSlide(target);
-    if(ok)break;
+
+    if(ok){
+      found=true;
+      break;
+    }
+
     target=(target+direction+slides.length)%slides.length;
     attempts++;
   }
 
-  heroPhotoIndex=target;
-  slides.forEach((slide,i)=>slide.classList.toggle('active',i===heroPhotoIndex));
-  dots.forEach((dot,i)=>dot.classList.toggle('active',i===heroPhotoIndex));
+  if(found){
+    heroPhotoIndex=target;
 
-  preloadHeroSlide(heroPhotoIndex+1);
+    slides.forEach((slide,i)=>{
+      slide.classList.toggle('active',i===heroPhotoIndex);
+    });
+
+    [...heroPhotoDots.children].forEach((dot,i)=>{
+      dot.classList.toggle('active',i===heroPhotoIndex);
+    });
+
+    preloadHeroSlide(heroPhotoIndex+1);
+  }
+
   heroLoading=false;
 }
 
 function startHeroPhotoAuto(){
   if(heroPhotoAuto)clearInterval(heroPhotoAuto);
-  heroPhotoAuto=setInterval(()=>showHeroPhoto(heroPhotoIndex+1,1),3500);
+  heroPhotoAuto=setInterval(()=>{
+    showHeroPhoto(heroPhotoIndex+1,1);
+  },3500);
 }
 
 function stopHeroPhotoAuto(){
