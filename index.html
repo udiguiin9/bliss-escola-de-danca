@@ -1634,6 +1634,15 @@
     bottom:20px;
   }
 }
+
+
+/* Otimização visual do carrossel — V28 */
+.hero-photo-slide img{
+  background:#f6f4f8;
+}
+.hero-photo-slide img:not([src]){
+  visibility:hidden;
+}
 </style>
 </head>
 <body>
@@ -1660,11 +1669,6 @@
 </div>
 </div>
 <div aria-label="Fotos dos espetáculos Bliss" class="hero-art reveal">
-
-
-
-
-
 <div aria-label="Carrossel de fotos dos espetáculos Bliss" class="hero-photo-carousel hero-photo-carousel-clean" id="heroPhotoCarousel">
 <div class="hero-photo-track" id="heroPhotoTrack">
 <div class="hero-photo-loading" id="heroPhotoLoading">
@@ -2068,7 +2072,7 @@ document.addEventListener('pointerup', stopMeterFill);
 
 renderMeter();
 
-/* Carrossel de fotos no hero — V27 DEMO */
+/* Carrossel otimizado no hero — V28 DEMO */
 const heroPhotoTrack=document.getElementById('heroPhotoTrack');
 const heroPhotoPrev=document.getElementById('heroPhotoPrev');
 const heroPhotoNext=document.getElementById('heroPhotoNext');
@@ -2084,8 +2088,6 @@ const heroShows=[
   {name:'Cine Bliss',year:'2025',folder:'cine-bliss-2025'}
 ];
 
-const heroExtensions=['JPG','jpg','JPEG','jpeg','PNG','png','WEBP','webp'];
-
 function heroShuffle(list){
   const arr=[...list];
   for(let i=arr.length-1;i>0;i--){
@@ -2095,147 +2097,182 @@ function heroShuffle(list){
   return arr;
 }
 
-function heroLoadImage(url){
-  return new Promise(resolve=>{
-    const img=new Image();
-    img.onload=()=>resolve(img);
-    img.onerror=()=>resolve(null);
-    img.src=url;
+function heroUrl(show,number){
+  return 'galeria/midia/'+show.folder+'/foto ('+number+').JPG';
+}
+
+function buildHeroCandidates(){
+  const candidates=[];
+  heroShows.forEach(show=>{
+    for(let number=1;number<=8;number++){
+      candidates.push({show,number,url:heroUrl(show,number)});
+    }
   });
-}
-
-async function heroDetectPhotoPattern(show){
-  const base='galeria/midia/'+show.folder+'/';
-
-  const patterns=[
-    ext=>({
-      first:'foto (1).'+ext,
-      file:n=>'foto ('+n+').'+ext
-    }),
-    ext=>({
-      first:'foto (01).'+ext,
-      file:n=>'foto ('+String(n).padStart(2,'0')+').'+ext
-    }),
-    ext=>({
-      first:'foto-01.'+ext,
-      file:n=>'foto-'+String(n).padStart(2,'0')+'.'+ext
-    })
-  ];
-
-  for(const makePattern of patterns){
-    for(const ext of heroExtensions){
-      const pattern=makePattern(ext);
-      const firstImage=await heroLoadImage(base+pattern.first);
-      if(firstImage){
-        return {base,firstImage,file:pattern.file};
-      }
-    }
-  }
-  return null;
-}
-
-async function heroLoadCover(show){
-  const base='galeria/midia/'+show.folder+'/capa.';
-  for(const ext of heroExtensions){
-    const img=await heroLoadImage(base+ext);
-    if(img)return img;
-  }
-  return null;
-}
-
-async function heroBuildItemsForShow(show){
-  const items=[];
-  const pattern=await heroDetectPhotoPattern(show);
-
-  if(pattern){
-    items.push({show,url:pattern.firstImage.src});
-
-    // Tenta algumas posições diferentes; só adiciona as que realmente existem.
-    const candidates=heroShuffle([2,3,4,5,6,7,8,9,10,11,12]).slice(0,3);
-    for(const n of candidates){
-      const img=await heroLoadImage(pattern.base+pattern.file(n));
-      if(img){
-        items.push({show,url:img.src});
-        break;
-      }
-    }
-    return items;
-  }
-
-  // Fallback: se ainda não houver foto reconhecível, usa a capa para não deixar a área vazia.
-  const cover=await heroLoadCover(show);
-  if(cover)items.push({show,url:cover.src});
-  return items;
+  return heroShuffle(candidates);
 }
 
 let heroPhotoIndex=0;
 let heroPhotoAuto=null;
+let heroLoading=false;
+let firstPhotoFallbackPool=[];
 
-function heroRenderSlides(items){
+function makeHeroSlide(item,index){
+  const slide=document.createElement('a');
+  slide.className='hero-photo-slide'+(index===0?' active':'');
+  slide.href='galeria/espetaculos/'+item.show.folder+'.html';
+  slide.setAttribute('aria-label','Abrir o espetáculo '+item.show.name);
+
+  const img=document.createElement('img');
+  img.alt='Foto do espetáculo '+item.show.name;
+  img.decoding='async';
+
+  if(index===0){
+    img.loading='eager';
+    img.fetchPriority='high';
+    img.src=item.url;
+  }else{
+    img.loading='lazy';
+    img.dataset.src=item.url;
+  }
+
+  const caption=document.createElement('div');
+  caption.className='hero-photo-caption';
+  caption.innerHTML='<small>'+item.show.year+'</small><strong>'+item.show.name+'</strong>';
+
+  slide.appendChild(img);
+  slide.appendChild(caption);
+  return slide;
+}
+
+function updateSlideIdentity(slide,item){
+  const img=slide.querySelector('img');
+  const caption=slide.querySelector('.hero-photo-caption');
+  slide.href='galeria/espetaculos/'+item.show.folder+'.html';
+  slide.setAttribute('aria-label','Abrir o espetáculo '+item.show.name);
+  if(img)img.alt='Foto do espetáculo '+item.show.name;
+  if(caption)caption.innerHTML='<small>'+item.show.year+'</small><strong>'+item.show.name+'</strong>';
+}
+
+function tryFirstFallback(position){
+  const slide=heroPhotoTrack?.querySelector('.hero-photo-slide.active');
+  const img=slide?.querySelector('img');
+  if(!slide || !img || position>=firstPhotoFallbackPool.length)return;
+
+  const item=firstPhotoFallbackPool[position];
+  updateSlideIdentity(slide,item);
+
+  img.onload=()=>{
+    preloadHeroSlide(1);
+  };
+  img.onerror=()=>{
+    tryFirstFallback(position+1);
+  };
+  img.src=item.url;
+}
+
+function renderHeroInitialSlides(){
   if(!heroPhotoTrack)return;
 
   heroPhotoTrack.innerHTML='';
   heroPhotoDots.innerHTML='';
 
+  const firstPool=heroShuffle(
+    heroShows.map(show=>({show,number:1,url:heroUrl(show,1)}))
+  );
+  firstPhotoFallbackPool=firstPool;
+  const firstItem=firstPool[0];
+
+  const remaining=buildHeroCandidates().filter(item=>
+    !(item.show.folder===firstItem.show.folder && item.number===1)
+  );
+
+  const items=[firstItem,...remaining.slice(0,9)];
+
   items.forEach((item,index)=>{
-    const slide=document.createElement('a');
-    slide.className='hero-photo-slide'+(index===0?' active':'');
-    slide.href='galeria/espetaculos/'+item.show.folder+'.html';
-    slide.setAttribute('aria-label','Abrir o espetáculo '+item.show.name);
-
-    const img=new Image();
-    img.src=item.url;
-    img.alt='Foto do espetáculo '+item.show.name;
-    img.decoding='async';
-
-    const caption=document.createElement('div');
-    caption.className='hero-photo-caption';
-    caption.innerHTML='<small>'+item.show.year+'</small><strong>'+item.show.name+'</strong>';
-
-    slide.appendChild(img);
-    slide.appendChild(caption);
-    heroPhotoTrack.appendChild(slide);
+    heroPhotoTrack.appendChild(makeHeroSlide(item,index));
 
     const dot=document.createElement('span');
     dot.className='hero-photo-dot'+(index===0?' active':'');
     heroPhotoDots.appendChild(dot);
   });
 
+  const firstImg=heroPhotoTrack.querySelector('.hero-photo-slide.active img');
+  if(firstImg){
+    firstImg.addEventListener('load',()=>preloadHeroSlide(1),{once:true});
+    firstImg.addEventListener('error',()=>tryFirstFallback(1),{once:true});
+  }
+
   heroPhotoIndex=0;
 }
 
-async function buildHeroPhotoCarousel(){
-  if(!heroPhotoTrack)return;
+function loadHeroSlide(index){
+  if(!heroPhotoTrack)return Promise.resolve(false);
 
-  const results=await Promise.all(heroShuffle(heroShows).map(heroBuildItemsForShow));
-  const items=heroShuffle(results.flat()).slice(0,10);
+  const slides=[...heroPhotoTrack.querySelectorAll('.hero-photo-slide')];
+  const slide=slides[index];
+  if(!slide)return Promise.resolve(false);
 
-  if(!items.length){
-    heroPhotoTrack.innerHTML='<div class="hero-photo-fallback">As fotos dos espetáculos aparecerão aqui assim que forem encontradas nas galerias.</div>';
-    if(heroPhotoPrev)heroPhotoPrev.style.display='none';
-    if(heroPhotoNext)heroPhotoNext.style.display='none';
-    return false;
+  const img=slide.querySelector('img');
+  if(!img)return Promise.resolve(false);
+
+  if(!img.dataset.src){
+    return Promise.resolve(Boolean(img.currentSrc || img.src));
   }
 
-  heroRenderSlides(items);
-  return true;
+  const src=img.dataset.src;
+
+  return new Promise(resolve=>{
+    img.onload=()=>{
+      delete img.dataset.src;
+      resolve(true);
+    };
+    img.onerror=()=>{
+      delete img.dataset.src;
+      resolve(false);
+    };
+    img.src=src;
+  });
 }
 
-function showHeroPhoto(index){
-  if(!heroPhotoTrack)return;
+/* Carrega somente o slide seguinte, não o carrossel inteiro. */
+function preloadHeroSlide(index){
+  const slides=[...heroPhotoTrack.querySelectorAll('.hero-photo-slide')];
+  if(!slides.length)return;
+  const target=(index+slides.length)%slides.length;
+  loadHeroSlide(target);
+}
+
+async function showHeroPhoto(index,direction=1){
+  if(heroLoading || !heroPhotoTrack)return;
+
   const slides=[...heroPhotoTrack.querySelectorAll('.hero-photo-slide')];
   const dots=[...heroPhotoDots.children];
   if(!slides.length)return;
 
-  heroPhotoIndex=(index+slides.length)%slides.length;
+  heroLoading=true;
+  let target=(index+slides.length)%slides.length;
+  let attempts=0;
+
+  while(attempts<slides.length){
+    const ok=await loadHeroSlide(target);
+    if(ok)break;
+    target=(target+direction+slides.length)%slides.length;
+    attempts++;
+  }
+
+  heroPhotoIndex=target;
   slides.forEach((slide,i)=>slide.classList.toggle('active',i===heroPhotoIndex));
   dots.forEach((dot,i)=>dot.classList.toggle('active',i===heroPhotoIndex));
+
+  preloadHeroSlide(heroPhotoIndex+1);
+  heroLoading=false;
 }
 
 function startHeroPhotoAuto(){
   if(heroPhotoAuto)clearInterval(heroPhotoAuto);
-  heroPhotoAuto=setInterval(()=>showHeroPhoto(heroPhotoIndex+1),4200);
+  heroPhotoAuto=setInterval(()=>showHeroPhoto(heroPhotoIndex+1,1),3500);
 }
+
 function stopHeroPhotoAuto(){
   if(heroPhotoAuto){
     clearInterval(heroPhotoAuto);
@@ -2246,13 +2283,14 @@ function stopHeroPhotoAuto(){
 if(heroPhotoPrev){
   heroPhotoPrev.addEventListener('click',e=>{
     e.preventDefault();
-    showHeroPhoto(heroPhotoIndex-1);
+    showHeroPhoto(heroPhotoIndex-1,-1);
   });
 }
+
 if(heroPhotoNext){
   heroPhotoNext.addEventListener('click',e=>{
     e.preventDefault();
-    showHeroPhoto(heroPhotoIndex+1);
+    showHeroPhoto(heroPhotoIndex+1,1);
   });
 }
 
@@ -2261,9 +2299,8 @@ if(heroPhotoCarousel){
   heroPhotoCarousel.addEventListener('mouseleave',startHeroPhotoAuto);
 }
 
-buildHeroPhotoCarousel().then(ok=>{
-  if(ok)startHeroPhotoAuto();
-});
+renderHeroInitialSlides();
+startHeroPhotoAuto();
 </script>
 </body>
 </html>
