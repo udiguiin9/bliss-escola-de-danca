@@ -1674,6 +1674,136 @@
 .hero-photo-slide[data-state="failed"]{
   display:none!important;
 }
+
+
+/* Instagram institucional abaixo da equipe — V35 */
+.team-social-links{
+  margin-top:34px;
+  padding-top:28px;
+  border-top:1px solid var(--line);
+  text-align:center;
+}
+.team-social-label{
+  display:block;
+  margin-bottom:14px;
+  color:var(--muted);
+  font-size:.84rem;
+  font-weight:900;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+.team-social-buttons{
+  display:flex;
+  justify-content:center;
+  gap:14px;
+  flex-wrap:wrap;
+}
+.team-social-button{
+  min-width:250px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:13px 17px;
+  border-radius:18px;
+  border:1px solid rgba(108,62,184,.14);
+  background:#fff;
+  color:var(--purple);
+  text-align:left;
+  box-shadow:0 10px 24px rgba(34,24,54,.06);
+  transition:.2s ease;
+}
+.team-social-button:hover{
+  transform:translateY(-3px);
+  border-color:rgba(108,62,184,.30);
+  box-shadow:0 14px 30px rgba(34,24,54,.10);
+}
+.team-social-button .brand-svg{
+  width:25px;
+  height:25px;
+  flex:0 0 25px;
+}
+.team-social-button span{
+  display:flex;
+  flex-direction:column;
+  line-height:1.25;
+}
+.team-social-button small{
+  color:var(--muted);
+  font-size:.72rem;
+  font-weight:700;
+}
+.team-social-button strong{
+  color:var(--ink);
+  font-size:.91rem;
+}
+.team-social-button.sesi{
+  color:var(--turquoise);
+  border-color:rgba(22,182,201,.18);
+}
+.team-social-button.sesi:hover{
+  border-color:rgba(22,182,201,.36);
+}
+
+/* Agendamento e aviso das aulas particulares — V35 */
+.private-actions{
+  padding:22px 28px 24px;
+  border-top:1px solid var(--line);
+  background:#fffdf5;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+}
+.private-note{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  color:var(--muted);
+  font-size:.88rem;
+}
+.private-note>span{
+  width:28px;
+  height:28px;
+  flex:0 0 28px;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  background:rgba(245,196,0,.18);
+  color:#7a6100;
+  font-weight:900;
+  font-style:normal;
+}
+.private-note p{
+  margin:0;
+}
+.private-note strong{
+  color:var(--ink);
+}
+.private-book-button{
+  background:var(--yellow);
+  color:var(--ink);
+  border:0;
+  white-space:nowrap;
+}
+.private-book-button:hover{
+  transform:translateY(-2px);
+  box-shadow:0 12px 26px rgba(245,196,0,.24);
+}
+@media(max-width:760px){
+  .private-actions{
+    align-items:flex-start;
+    flex-direction:column;
+    padding:20px 22px 22px;
+  }
+  .private-book-button{
+    width:100%;
+    justify-content:center;
+  }
+  .team-social-button{
+    width:100%;
+    max-width:360px;
+  }
+}
 </style>
 </head>
 <body>
@@ -1915,6 +2045,14 @@
 <div class="private-list reveal">
 <div class="private-head"><div><h3>Aulas particulares</h3><p>Atendimento personalizado para acelerar sua evolução.</p></div><strong>Valores mensais</strong></div>
 <div class="private-table"><article class="private-item"><span class="private-duration">30 min</span><span class="private-frequency">1x por semana</span><div class="private-price"><strong>R$ 252</strong><small>/mês</small></div></article><article class="private-item"><span class="private-duration">1 hora</span><span class="private-frequency">1x por semana</span><div class="private-price"><strong>R$ 459</strong><small>/mês</small></div></article><article class="private-item"><span class="private-duration">1 hora</span><span class="private-frequency">2x por semana</span><div class="private-price"><strong>R$ 835</strong><small>/mês</small></div></article></div>
+
+<div class="private-actions">
+<div class="private-note">
+<span aria-hidden="true">i</span>
+<p><strong>Importante:</strong> aulas particulares não possuem aula experimental.</p>
+</div>
+<a class="btn private-book-button" href="https://wa.me/5531998777605?text=Ol%C3%A1%21%20Gostaria%20de%20agendar%20uma%20aula%20particular%20de%20dan%C3%A7a%20de%20sal%C3%A3o%20com%20a%20Bliss%20no%20SESI%20Cultura." rel="noopener" target="_blank">Agendar aula particular</a>
+</div>
 </div>
 </div>
 </section>
@@ -1933,6 +2071,24 @@
 </svg><span>@apolinarioch</span></a></article><article class="teacher-card reveal"><a aria-label="Abrir Instagram de Rodrigo Deslandes" class="avatar teacher-photo" href="https://www.instagram.com/rodrigoldes?igsh=MTZ6NmtmeGhzYmJ3eQ==" rel="noopener" target="_blank"><img alt="Foto de Rodrigo Deslandes" class="" loading="lazy" src="assets/prof-rodrigo.png"/></a><h3>Rodrigo Deslandes</h3><p>Professor e sócio</p><a class="teacher-instagram" href="https://www.instagram.com/rodrigoldes?igsh=MTZ6NmtmeGhzYmJ3eQ==" rel="noopener" target="_blank"><svg aria-hidden="true" class="brand-svg" viewbox="0 0 16 16">
 <path d="M8 0C5.829 0 5.556.01 4.703.048 3.85.088 3.269.222 2.76.42a3.917 3.917 0 0 0-1.417.923A3.927 3.927 0 0 0 .42 2.76C.222 3.268.087 3.85.048 4.7.01 5.555 0 5.827 0 8.001c0 2.172.01 2.444.048 3.297.04.852.174 1.433.372 1.942.205.526.478.972.923 1.417.444.445.89.719 1.416.923.51.198 1.09.333 1.942.372C5.555 15.99 5.827 16 8 16s2.444-.01 3.298-.048c.851-.04 1.434-.174 1.943-.372a3.916 3.916 0 0 0 1.416-.923c.445-.445.718-.891.923-1.417.197-.509.332-1.09.372-1.942C15.99 10.445 16 10.173 16 8s-.01-2.445-.048-3.299c-.04-.851-.175-1.433-.372-1.941a3.918 3.918 0 0 0-.923-1.417A3.916 3.916 0 0 0 13.24.42c-.51-.198-1.092-.333-1.943-.372C10.443.01 10.172 0 7.998 0zm-.717 1.442h.718c2.136 0 2.389.007 3.232.046.78.035 1.204.166 1.486.275.373.145.64.318.92.599.28.28.453.546.598.92.11.281.24.705.275 1.485.039.843.047 1.096.047 3.231s-.008 2.389-.047 3.232c-.035.78-.166 1.203-.275 1.485a2.47 2.47 0 0 1-.599.919c-.28.28-.546.453-.92.598-.28.11-.704.24-1.485.276-.843.038-1.096.047-3.232.047s-2.39-.009-3.233-.047c-.78-.036-1.203-.166-1.485-.276a2.478 2.478 0 0 1-.92-.598 2.48 2.48 0 0 1-.599-.92c-.11-.281-.24-.704-.275-1.485-.038-.843-.046-1.096-.046-3.233s.008-2.388.046-3.23c.036-.78.166-1.205.276-1.486.145-.374.319-.64.599-.92.28-.281.546-.454.92-.599.281-.11.704-.24 1.485-.275.738-.034 1.024-.044 2.515-.045v.002zm4.988 1.328a.96.96 0 1 0 0 1.92.96.96 0 0 0 0-1.92zM8 3.892a4.109 4.109 0 1 0 0 8.217 4.109 4.109 0 0 0 0-8.217zm0 1.441a2.667 2.667 0 1 1 0 5.334 2.667 2.667 0 0 1 0-5.334z" fill="currentColor"></path>
 </svg><span>@rodrigoldes</span></a></article></div>
+<div class="team-social-links reveal">
+<span class="team-social-label">Acompanhe também</span>
+<div class="team-social-buttons">
+<a aria-label="Instagram da Bliss Escola de Dança" class="team-social-button bliss" href="https://www.instagram.com/blissescoladedanca/" rel="noopener" target="_blank">
+<svg aria-hidden="true" class="brand-svg" viewbox="0 0 16 16">
+<path d="M8 0C5.829 0 5.556.01 4.703.048 3.85.088 3.269.222 2.76.42a3.917 3.917 0 0 0-1.417.923A3.927 3.927 0 0 0 .42 2.76C.222 3.268.087 3.85.048 4.7.01 5.555 0 5.827 0 8.001c0 2.172.01 2.444.048 3.297.04.852.174 1.433.372 1.942.205.526.478.972.923 1.417.444.445.89.719 1.416.923.51.198 1.09.333 1.942.372C5.555 15.99 5.827 16 8 16s2.444-.01 3.298-.048c.851-.04 1.434-.174 1.943-.372a3.916 3.916 0 0 0 1.416-.923c.445-.445.718-.891.923-1.417.197-.509.332-1.09.372-1.942C15.99 10.445 16 10.173 16 8s-.01-2.445-.048-3.299c-.04-.851-.175-1.433-.372-1.941a3.918 3.918 0 0 0-.923-1.417A3.916 3.916 0 0 0 13.24.42c-.51-.198-1.092-.333-1.943-.372C10.443.01 10.172 0 7.998 0zm-.717 1.442h.718c2.136 0 2.389.007 3.232.046.78.035 1.204.166 1.486.275.373.145.64.318.92.599.28.28.453.546.598.92.11.281.24.705.275 1.485.039.843.047 1.096.047 3.231s-.008 2.389-.047 3.232c-.035.78-.166 1.203-.275 1.485a2.47 2.47 0 0 1-.599.919c-.28.28-.546.453-.92.598-.28.11-.704.24-1.485.276-.843.038-1.096.047-3.232.047s-2.39-.009-3.233-.047c-.78-.036-1.203-.166-1.485-.276a2.478 2.478 0 0 1-.92-.598 2.48 2.48 0 0 1-.599-.92c-.11-.281-.24-.704-.275-1.485-.038-.843-.046-1.096-.046-3.233s.008-2.388.046-3.23c.036-.78.166-1.205.276-1.486.145-.374.319-.64.599-.92.28-.281.546-.454.92-.599.281-.11.704-.24 1.485-.275.738-.034 1.024-.044 2.515-.045v.002zm4.988 1.328a.96.96 0 1 0 0 1.92.96.96 0 0 0 0-1.92zM8 3.892a4.109 4.109 0 1 0 0 8.217 4.109 4.109 0 0 0 0-8.217zm0 1.441a2.667 2.667 0 1 1 0 5.334 2.667 2.667 0 0 1 0-5.334z" fill="currentColor"></path>
+</svg>
+<span><small>Bliss Escola de Dança</small><strong>@blissescoladedanca</strong></span>
+</a>
+<a aria-label="Instagram do SESI Cultura Minas Gerais" class="team-social-button sesi" href="https://www.instagram.com/sesiculturamg/" rel="noopener" target="_blank">
+<svg aria-hidden="true" class="brand-svg" viewbox="0 0 16 16">
+<path d="M8 0C5.829 0 5.556.01 4.703.048 3.85.088 3.269.222 2.76.42a3.917 3.917 0 0 0-1.417.923A3.927 3.927 0 0 0 .42 2.76C.222 3.268.087 3.85.048 4.7.01 5.555 0 5.827 0 8.001c0 2.172.01 2.444.048 3.297.04.852.174 1.433.372 1.942.205.526.478.972.923 1.417.444.445.89.719 1.416.923.51.198 1.09.333 1.942.372C5.555 15.99 5.827 16 8 16s2.444-.01 3.298-.048c.851-.04 1.434-.174 1.943-.372a3.916 3.916 0 0 0 1.416-.923c.445-.445.718-.891.923-1.417.197-.509.332-1.09.372-1.942C15.99 10.445 16 10.173 16 8s-.01-2.445-.048-3.299c-.04-.851-.175-1.433-.372-1.941a3.918 3.918 0 0 0-.923-1.417A3.916 3.916 0 0 0 13.24.42c-.51-.198-1.092-.333-1.943-.372C10.443.01 10.172 0 7.998 0zm-.717 1.442h.718c2.136 0 2.389.007 3.232.046.78.035 1.204.166 1.486.275.373.145.64.318.92.599.28.28.453.546.598.92.11.281.24.705.275 1.485.039.843.047 1.096.047 3.231s-.008 2.389-.047 3.232c-.035.78-.166 1.203-.275 1.485a2.47 2.47 0 0 1-.599.919c-.28.28-.546.453-.92.598-.28.11-.704.24-1.485.276-.843.038-1.096.047-3.232.047s-2.39-.009-3.233-.047c-.78-.036-1.203-.166-1.485-.276a2.478 2.478 0 0 1-.92-.598 2.48 2.48 0 0 1-.599-.92c-.11-.281-.24-.704-.275-1.485-.038-.843-.046-1.096-.046-3.233s.008-2.388.046-3.23c.036-.78.166-1.205.276-1.486.145-.374.319-.64.599-.92.28-.281.546-.454.92-.599.281-.11.704-.24 1.485-.275.738-.034 1.024-.044 2.515-.045v.002zm4.988 1.328a.96.96 0 1 0 0 1.92.96.96 0 0 0 0-1.92zM8 3.892a4.109 4.109 0 1 0 0 8.217 4.109 4.109 0 0 0 0-8.217zm0 1.441a2.667 2.667 0 1 1 0 5.334 2.667 2.667 0 0 1 0-5.334z" fill="currentColor"></path>
+</svg>
+<span><small>SESI Cultura MG</small><strong>@sesiculturamg</strong></span>
+</a>
+</div>
+</div>
+
 </div>
 </section>
 <section class="section contact" id="contato">
