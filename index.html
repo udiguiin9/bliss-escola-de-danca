@@ -1821,6 +1821,20 @@
     max-width:360px;
   }
 }
+
+/* Contato no celular: círculo atrás do texto e nada cortado — V39 */
+.cta-box>div{position:relative;z-index:1;min-width:0}
+.contact-line span{min-width:0;overflow-wrap:anywhere}
+@media(max-width:1050px){
+  .cta-box{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:760px){
+  .cta-box::after{width:190px;height:190px;right:-115px;top:-115px}
+}
+@media(max-width:360px){
+  .cta-box{padding:32px 20px}
+  .contact-group{padding:18px}
+}
 </style>
 </head>
 <body>
@@ -2086,7 +2100,7 @@
 </section>
 <section class="section stage">
 <div class="container stage-grid">
-<div class="reveal"><div class="eyebrow">Do salão ao palco</div><h2>Arte, expressão e momentos inesquecíveis.</h2><p class="lead">Ao final de cada semestre, estimulamos os alunos a conhecerem também o lado artístico da dança, com apresentações individuais e coletivas no palco do teatro.</p><div class="stage-show-buttons"><a aria-label="Abrir galeria do espetáculo ABRAÇO, 2019" class="stage-show-button" data-cover-base="galeria/midia/abraco-2019/capa" href="galeria/espetaculos/abraco-2019.html"><span class="stage-show-year">2019</span><strong class="stage-show-name">ABRAÇO</strong><span aria-hidden="true" class="stage-show-arrow">→</span></a><a aria-label="Abrir galeria do espetáculo ALMA DANÇANTE, 2021" class="stage-show-button" data-cover-base="galeria/midia/alma-dancante-2021/capa" href="galeria/espetaculos/alma-dancante-2021.html"><span class="stage-show-year">2021</span><strong class="stage-show-name">ALMA DANÇANTE</strong><span aria-hidden="true" class="stage-show-arrow">→</span></a><a aria-label="Abrir galeria do espetáculo (re)Encontro, 2022" class="stage-show-button" data-cover-base="galeria/midia/reencontro-2022/capa" href="galeria/espetaculos/reencontro-2022.html"><span class="stage-show-year">2022</span><strong class="stage-show-name">(re)Encontro</strong><span aria-hidden="true" class="stage-show-arrow">→</span></a><a aria-label="Abrir galeria do espetáculo Elo, 2023" class="stage-show-button" data-cover-base="galeria/midia/elo-2023/capa" href="galeria/espetaculos/elo-2023.html"><span class="stage-show-year">2023</span><strong class="stage-show-name">Elo</strong><span aria-hidden="true" class="stage-show-arrow">→</span></a><a aria-label="Abrir galeria do espetáculo Estações, 2024" class="stage-show-button" data-cover-base="galeria/midia/estacoes-2024/capa" href="galeria/espetaculos/estacoes-2024.html"><span class="stage-show-year">2024</span><strong class="stage-show-name">Estações</strong><span aria-hidden="true" class="stage-show-arrow">→</span></a><a aria-label="Abrir galeria do espetáculo Cine Bliss, 2025" class="stage-show-button" data-cover-base="galeria/midia/cine-bliss-2025/capa" href="galeria/espetaculos/cine-bliss-2025.html"><span class="stage-show-year">2025</span><strong class="stage-show-name">Cine Bliss</strong><span aria-hidden="true" class="stage-show-arrow">→</span></a><a aria-label="Abrir galeria do espetáculo Saudades, 2026" class="stage-show-button" data-cover-base="galeria/midia/saudades-2026/capa" href="galeria/espetaculos/saudades-2026.html"><span class="stage-show-year">2026</span><strong class="stage-show-name">Saudades</strong><span aria-hidden="true" class="stage-show-arrow">→</span></a></div></div>
+<div class="reveal"><div class="eyebrow">Do salão ao palco</div><h2>Arte, expressão e momentos inesquecíveis.</h2><p class="lead">Ao final de cada semestre, estimulamos os alunos a conhecerem também o lado artístico da dança, com apresentações individuais e coletivas no palco do teatro.</p><div class="stage-show-buttons"><a aria-label="Abrir galeria do espetáculo ABRAÇO, 2019" class="stage-show-button" data-cover-base="galeria/midia/abraco-2019/leves/capa-mini.webp" href="galeria/espetaculos/abraco-2019.html"><span class="stage-show-year">2019</span><strong class="stage-show-name">ABRAÇO</strong><span aria-hidden="true" class="stage-show-arrow">→</span></a><a aria-label="Abrir galeria do espetáculo ALMA DANÇANTE, 2021" class="stage-show-button" data-cover-base="galeria/midia/alma-dancante-2021/leves/capa-mini.webp" href="galeria/espetaculos/alma-dancante-2021.html"><span class="stage-show-year">2021</span><strong class="stage-show-name">ALMA DANÇANTE</strong><span aria-hidden="true" class="stage-show-arrow">→</span></a><a aria-label="Abrir galeria do espetáculo (re)Encontro, 2022" class="stage-show-button" data-cover-base="galeria/midia/reencontro-2022/leves/capa-mini.webp" href="galeria/espetaculos/reencontro-2022.html"><span class="stage-show-year">2022</span><strong class="stage-show-name">(re)Encontro</strong><span aria-hidden="true" class="stage-show-arrow">→</span></a><a aria-label="Abrir galeria do espetáculo Elo, 2023" class="stage-show-button" data-cover-base="galeria/midia/elo-2023/leves/capa-mini.webp" href="galeria/espetaculos/elo-2023.html"><span class="stage-show-year">2023</span><strong class="stage-show-name">Elo</strong><span aria-hidden="true" class="stage-show-arrow">→</span></a><a aria-label="Abrir galeria do espetáculo Estações, 2024" class="stage-show-button" data-cover-base="galeria/midia/estacoes-2024/leves/capa-mini.webp" href="galeria/espetaculos/estacoes-2024.html"><span class="stage-show-year">2024</span><strong class="stage-show-name">Estações</strong><span aria-hidden="true" class="stage-show-arrow">→</span></a><a aria-label="Abrir galeria do espetáculo Cine Bliss, 2025" class="stage-show-button" data-cover-base="galeria/midia/cine-bliss-2025/leves/capa-mini.webp" href="galeria/espetaculos/cine-bliss-2025.html"><span class="stage-show-year">2025</span><strong class="stage-show-name">Cine Bliss</strong><span aria-hidden="true" class="stage-show-arrow">→</span></a><a aria-label="Abrir galeria do espetáculo Saudades, 2026" class="stage-show-button" data-cover-base="galeria/midia/saudades-2026/capa" href="galeria/espetaculos/saudades-2026.html"><span class="stage-show-year">2026</span><strong class="stage-show-name">Saudades</strong><span aria-hidden="true" class="stage-show-arrow">→</span></a></div></div>
 </div>
 </section>
 <section class="section teachers" id="equipe">
@@ -2165,11 +2179,13 @@
 <script>
 async function setStageShowCovers(){
   const exts=['jpg','jpeg','png','webp','JPG','JPEG','PNG','WEBP'];
+  /* As capas só aparecem ao passar o mouse; em telas de toque não são baixadas — V39 */
+  if(!window.matchMedia('(hover: hover)').matches)return;
   const buttons=[...document.querySelectorAll('.stage-show-button[data-cover-base]')];
   for(const btn of buttons){
     const base=btn.dataset.coverBase;
-    for(const ext of exts){
-      const src=`${base}.${ext}`;
+    const sources=base.endsWith('.webp')?[base]:exts.map(ext=>`${base}.${ext}`);
+    for(const src of sources){
       try{
         const ok=await new Promise(resolve=>{
           const img=new Image();
@@ -2196,7 +2212,14 @@ async function setStageShowCovers(){
     const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')}),{threshold:.11});
     document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
   
-setStageShowCovers();
+/* Busca as capas somente quando a seção está perto de aparecer — V39 */
+const stageButtons=document.querySelector('.stage-show-buttons');
+if(stageButtons){
+  const stageObserver=new IntersectionObserver(entries=>{
+    if(entries.some(e=>e.isIntersecting)){stageObserver.disconnect();setStageShowCovers()}
+  },{rootMargin:'600px'});
+  stageObserver.observe(stageButtons);
+}
 
 
 const meterFill=document.getElementById('meterFill');
@@ -2248,10 +2271,9 @@ function renderMeter(){
 
 function startMeterFill(){
   if(!meterButton || meterTimer) return;
-  if(meterValue >= 100){
-    meterValue = 0;
-    renderMeter();
-  }
+  /* Cada novo toque começa uma nova medição do zero — V39 */
+  meterValue = 0;
+  renderMeter();
   meterButton.classList.add('is-pressed');
   meterTimer=setInterval(()=>{
     meterValue = Math.min(100, meterValue + 2);
@@ -2587,12 +2609,38 @@ function stopHeroPhotoAuto(){
 async function initHeroPhotoCarousel(){
   if(!heroPhotoTrack)return;
 
-  /* Os seis espetáculos são detectados em paralelo. */
-  const groups=await Promise.all(
-    heroShows.map(show=>heroDiscoverShowItems(show))
-  );
+  /* Fotos leves já listadas aparecem na hora — V39 */
+  let lightList={};
+  try{
+    const response=await fetch('galeria/midia/fotos-leves.json');
+    if(response.ok)lightList=await response.json();
+  }catch(error){}
 
-  heroItems=groups.flat();
+  heroItems=heroShows.flatMap(show=>{
+    const total=Math.min(3,lightList[show.folder]?.fotos||0);
+    return Array.from({length:total},(_,i)=>({
+      show,
+      number:i+1,
+      url:'galeria/midia/'+show.folder+'/leves/inicio/'+String(i+1).padStart(3,'0')+'.webp'
+    }));
+  });
+
+  /* Espetáculos fora da lista continuam sendo procurados pelo nome dos arquivos. */
+  const unlisted=heroShows.filter(show=>!lightList[show.folder]);
+  const detection=Promise.all(unlisted.map(show=>heroDiscoverShowItems(show))).then(groups=>groups.flat());
+
+  if(!heroItems.length){
+    heroItems=await detection;
+  }else{
+    detection.then(items=>{
+      items.forEach(item=>{
+        heroPhotoTrack.appendChild(makeHeroSlide(item,heroPhotoTrack.children.length));
+        const dot=document.createElement('span');
+        dot.className='hero-photo-dot';
+        heroPhotoDots.appendChild(dot);
+      });
+    });
+  }
 
   if(!heroItems.length){
     heroPhotoTrack.innerHTML='<div class="hero-photo-fallback">Nenhuma foto dos espetáculos foi localizada.</div>';
