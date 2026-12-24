@@ -2022,6 +2022,94 @@ body.barra-visivel .whatsapp-float{bottom:74px}
   .hero{padding-bottom:0}
   .hero-art{width:auto;max-width:none;margin-inline:calc(50% - 50vw)}
 }
+
+/* Foto alinhada à divisão central da barra e clicável — V43 */
+.hero-photo-link{position:absolute;inset:0;z-index:6}
+.hero-photo-link:focus-visible{outline:4px solid #fff;outline-offset:-8px}
+@media(min-width:1051px){
+  .hero-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0}
+  .hero-slides{padding-right:66px}
+  .hero-slide-next{right:10px}
+}
+@media(min-width:1051px) and (max-width:1319px){
+  .hero-slides{padding-left:42px;padding-right:58px}
+  .hero-slide-prev{left:-14px}
+  .hero-slide-next{right:6px}
+}
+@media(min-width:1051px) and (max-width:1199px){
+  .hero-actions{gap:8px}
+  .hero-actions .btn{padding-inline:12px;font-size:.86rem}
+  .hero-copy .lead{font-size:.98rem;margin-bottom:16px}
+  .hero .hero-slide h1{margin-bottom:12px}
+}
+
+/* Valores do Curso de Férias em destaque — V43 */
+.hero-prices{display:flex;gap:12px;margin:0 0 18px}
+.hero-prices p{flex:0 0 auto;margin:0;padding:9px 20px 10px;border-radius:16px;background:var(--purple);color:#fff;text-align:center;box-shadow:0 10px 24px rgba(108,62,184,.28)}
+.hero-prices span{display:block;font-size:.88rem;font-weight:600;line-height:1.2}
+.hero-prices strong{display:block;color:var(--yellow);font-size:2.7rem;font-weight:700;line-height:1;letter-spacing:-.03em;white-space:nowrap}
+.hero-prices small{font-size:.55em;letter-spacing:0}
+@media(max-width:1050px){.hero-prices{justify-content:center;width:100%}}
+@media(min-width:1051px) and (max-height:899px){
+  .hero-prices{margin-bottom:14px}
+  .hero-prices p{padding:6px 18px 7px}
+  .hero-prices strong{font-size:2.35rem}
+}
+@media(min-width:1051px) and (max-height:620px){
+  .hero-slides{padding-block:12px}
+  .hero-schedule th,.hero-schedule td{padding-block:4px}
+  .hero-prices{margin-bottom:10px}
+  .hero-prices p{padding:4px 16px 5px}
+  .hero-prices strong{font-size:2rem}
+}
+@media(max-width:760px){
+  .hero-prices{gap:10px;margin-bottom:12px}
+  .hero-prices p{padding:6px 18px 7px;border-radius:13px}
+  .hero-prices span{font-size:.82rem}
+  .hero-prices strong{font-size:2.1rem}
+}
+@media(max-width:760px) and (max-height:620px){
+  .hero-prices{margin-bottom:8px}
+  .hero-prices p{padding-block:4px 5px}
+  .hero-prices strong{font-size:1.75rem}
+}
+
+/* Título, valores e botões do Curso de Férias na mesma largura — V43 */
+.hero-slide-ferias{--fs:clamp(2.7rem,4.4vw,4.1rem);--largura:calc(var(--fs)*9.22)}
+.hero .hero-slide.hero-slide-ferias h2{font-size:var(--fs)}
+.hero-slide-ferias .hero-prices{width:var(--largura);max-width:100%}
+.hero-slide-ferias .hero-prices p{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:.6em;padding:.5rem .6rem .6rem}
+.hero-slide-ferias .hero-prices span{font-size:max(.84rem,calc(var(--fs)*.32));white-space:nowrap}
+.hero-slide-ferias .hero-prices strong{font-size:calc(var(--fs)*.86)}
+@media(min-width:761px){
+  .hero-slide-ferias .hero-actions{width:var(--largura);max-width:100%;flex-wrap:nowrap;margin-inline:0}
+  .hero-slide-ferias .hero-actions .btn{flex:1 1 auto;padding-inline:14px;white-space:nowrap}
+}
+@media(min-width:761px) and (max-width:1050px){
+  .hero-slide-ferias .hero-prices,.hero-slide-ferias .hero-actions{margin-inline:auto}
+}
+@media(min-width:1051px){.hero-slide-ferias{--fs:clamp(2.4rem,3.7vw,3.5rem)}}
+@media(min-width:1051px) and (max-height:899px){.hero-slide-ferias{--fs:clamp(2.4rem,min(3.7vw,7.4vh),3.4rem)}}
+@media(max-width:760px){
+  .hero-slide-ferias{--fs:clamp(1.7rem,8.6vw,2.6rem)}
+  .hero-slide-ferias .hero-prices p{display:block;padding:5px 8px 7px}
+  .hero-slide-ferias .hero-prices span{font-size:.86rem}
+  .hero-slide-ferias .hero-prices strong{font-size:calc(var(--fs)*1.14)}
+}
+@media(max-width:760px) and (max-height:620px){
+  .hero-slide-ferias{--fs:1.75rem}
+  .hero-slide-ferias .hero-prices p{padding-block:4px 5px}
+}
+
+/* Grade de horários na mesma largura do título — V43 */
+.hero-slide-ferias .hero-schedule{width:var(--largura);max-width:100%}
+.hero-slide-ferias .hero-schedule th{width:auto;padding-right:8px}
+.hero-slide-ferias .hero-schedule td{width:1%;padding-right:0;white-space:nowrap}
+.hero-slide-ferias .hero-schedule b{width:calc(var(--largura)*.22)}
+
+/* Botão único do Curso de Férias alinhado às setas no celular — V43 */
+@media(max-width:760px){.hero-slide-ferias .hero-actions{margin-bottom:28px}}
+@media(max-width:760px) and (max-height:620px){.hero-slide-ferias .hero-actions{margin-bottom:25px}}
 </style>
 </head>
 <body>
@@ -2047,10 +2135,12 @@ body.barra-visivel .whatsapp-float{bottom:74px}
 <tr><th scope="row">Terça e quinta</th><td><b>18h</b>Samba e salsa<br/><b>19h</b>Forró e bolero<br/><b>20h</b>Samba</td></tr>
 <tr><th scope="row">Sábado</th><td><b>14h</b>Forró e soltinho<br/><b>15h30</b>Bolero e samba</td></tr>
 </tbody></table>
-<p class="hero-price-note">1 módulo R$ 125 · 2 módulos R$ 228</p>
+<div class="hero-prices">
+<p><span>1 módulo</span> <strong><small>R$</small> 125</strong></p>
+<p><span>2 módulos</span> <strong><small>R$</small> 228</strong></p>
+</div>
 <div class="hero-actions">
-<a class="btn btn-primary" href="https://wa.me/5531998777605?text=Ol%C3%A1%21%20Gostaria%20de%20saber%20mais%20sobre%20o%20Curso%20de%20F%C3%A9rias%20da%20Bliss%20no%20SESI%20Cultura." rel="noopener" target="_blank">Consultar Curso de Férias</a>
-<a class="btn btn-outline" href="#valores">Ver valores</a>
+<a class="btn btn-primary" href="https://wa.me/5531998777605?text=Ol%C3%A1%21%20Gostaria%20de%20fazer%20minha%20inscri%C3%A7%C3%A3o%20no%20Curso%20de%20F%C3%A9rias%20da%20Bliss%20no%20SESI%20Cultura." rel="noopener" target="_blank">Faça sua inscrição</a>
 </div>
 </div>
 <div class="hero-slide hero-slide-bliss" data-cor="#6C3EB8">
@@ -2091,9 +2181,8 @@ body.barra-visivel .whatsapp-float{bottom:74px}
 <p>Carregando momentos da Bliss...</p>
 </div>
 </div>
-<button aria-label="Foto anterior" class="hero-photo-arrow hero-photo-prev" id="heroPhotoPrev" type="button">‹</button>
-<button aria-label="Próxima foto" class="hero-photo-arrow hero-photo-next" id="heroPhotoNext" type="button">›</button>
 <div aria-hidden="true" class="hero-photo-dots" id="heroPhotoDots"></div>
+<a aria-label="Abrir a galeria de fotos" class="hero-photo-link" href="galeria/index.html"></a>
 <button aria-label="Pausar o carrossel" class="hero-pause" id="heroPause" type="button">❚❚</button>
 </div>
 </div>
