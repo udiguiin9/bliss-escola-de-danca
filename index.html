@@ -1835,6 +1835,87 @@
   .cta-box{padding:32px 20px}
   .contact-group{padding:18px}
 }
+/* Carrossel de destaques por cor no topo — V41 */
+.hero::before{background:var(--hero-cor,var(--yellow));opacity:.16;transition:background .6s ease}
+.hero-slides{display:grid}
+.hero-slide{grid-area:1/1;align-self:center;min-width:0;opacity:0;visibility:hidden;transform:translateX(24px);transition:opacity .5s ease,transform .5s ease,visibility .5s}
+.hero-slide.active{opacity:1;visibility:visible;transform:none}
+.hero-slide .eyebrow,.hero .hero-slide .script{color:var(--destaque)}
+.hero-slide h2{font-size:clamp(3rem,5.2vw,5rem);margin-bottom:22px}
+.hero-slide .btn-primary{background:var(--botao,var(--destaque));color:var(--botao-texto,#fff)}
+.hero-slide .btn-outline{border-color:var(--botao,var(--destaque));color:var(--contorno-texto,var(--destaque))}
+.hero-slide-ferias{--destaque:#8a6d00;--botao:var(--yellow);--botao-texto:var(--ink);--contorno-texto:var(--ink)}
+.hero-slide-bliss{--destaque:var(--purple)}
+.hero-slide-turmas{--destaque:#007a88}
+.hero-slide-saudades{--destaque:#c9365c}
+.hero-slide-ferias h2{font-size:clamp(2.7rem,4.4vw,4.1rem);margin-bottom:18px}
+.hero-schedule{width:100%;max-width:570px;margin:0 0 14px;border-collapse:collapse;font-size:.95rem;line-height:1.4;text-align:left}
+.hero-schedule th,.hero-schedule td{padding:8px 14px 8px 0;border-top:1px solid #d9d7e0;vertical-align:top}
+.hero-schedule th{width:32%;font-weight:700}
+.hero-schedule b{display:inline-block;width:58px}
+.hero-price-note{margin:0 0 20px;font-weight:700}
+.color-strip-nav{height:auto}
+.color-strip-nav button{border:0;min-height:54px;padding:8px;color:var(--ink);font-size:.95rem;font-weight:600;line-height:1.2;cursor:pointer;transition:box-shadow .25s ease}
+.color-strip-nav button:nth-child(1){background:var(--yellow)}
+.color-strip-nav button:nth-child(2){background:var(--purple);color:#fff}
+.color-strip-nav button:nth-child(3){background:var(--turquoise)}
+.color-strip-nav button:nth-child(4){background:var(--coral)}
+.color-strip-nav button:hover{box-shadow:inset 0 3px 0 currentColor}
+.color-strip-nav button[aria-current="true"]{font-weight:700;box-shadow:inset 0 6px 0 currentColor}
+.color-strip-nav button:nth-child(2)[aria-current="true"]{box-shadow:inset 0 6px 0 var(--yellow)}
+.color-strip-nav button:focus-visible{outline:3px solid currentColor;outline-offset:-10px}
+.hero-pause{position:absolute;z-index:8;right:16px;top:16px;width:44px;height:44px;border:0;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.88);color:var(--purple);font-size:.78rem;line-height:1;cursor:pointer}
+@media(max-width:1050px){
+  .hero-grid{grid-template-columns:minmax(0,1fr)}
+  .hero-schedule{margin-inline:auto}
+}
+@media(max-width:760px){
+  .hero-slide h2{font-size:2.8rem}
+  .hero-slide-ferias h2{font-size:2.6rem}
+  .hero-schedule{font-size:.9rem}
+  .hero-schedule b{width:52px}
+  .color-strip-nav button{font-size:.82rem;padding:8px 4px}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero-slide,.hero::before{transition:none}
+}
+
+/* Medidor em telas pequenas: termômetro e botão lado a lado — V41 */
+@media(max-width:920px),(max-height:520px){
+  .meter-panel{
+    grid-template-columns:auto minmax(0,1fr);
+    grid-template-areas:"visual numero" "visual botao" "selo selo" "titulo titulo" "texto texto" "dica dica";
+    grid-template-rows:auto 1fr;
+    column-gap:20px;
+    row-gap:0;
+    max-width:620px;
+    margin-inline:auto;
+    padding:22px 20px;
+    text-align:center;
+  }
+  .meter-art,.meter-copy{display:contents}
+  .meter-visual{grid-area:visual}
+  .meter-shell,.meter-scale{height:clamp(190px,calc(100vh - 330px),300px)}
+  .meter-shell{width:92px}
+  .meter-percent{grid-area:numero;align-self:end;min-width:0;padding-top:6px;text-align:center;font-size:clamp(2.7rem,13vw,4rem)}
+  .meter-actions{grid-area:botao;align-self:center;justify-content:center;margin:0}
+  .meter-button{width:178px;max-width:100%;height:130px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  .meter-button-base{width:152px}
+  .meter-button-ring{width:166px}
+  .meter-button-top{width:126px;height:76px}
+  .meter-badge{grid-area:selo;justify-self:center;margin:18px 0 10px}
+  .meter-copy h3{grid-area:titulo;min-height:2.1em;margin-bottom:8px;font-size:clamp(1.45rem,6vw,2.1rem);line-height:1.05}
+  .meter-copy p{grid-area:texto;min-height:4.5em;margin-bottom:0;font-size:1rem;line-height:1.5}
+  .meter-tip{grid-area:dica;margin-top:12px}
+}
+@media(max-width:360px){
+  .meter-panel{column-gap:12px;padding:18px 14px}
+  .meter-shell{width:80px}
+  .meter-button{width:160px}
+  .meter-button-base{width:138px}
+  .meter-button-ring{width:150px}
+  .meter-button-top{width:114px}
+}
 </style>
 </head>
 <body>
@@ -1851,13 +1932,47 @@
 <main>
 <section class="hero" id="inicio">
 <div class="container hero-grid">
-<div class="hero-copy reveal">
+<div aria-label="Destaques da Bliss" class="hero-copy hero-slides reveal" id="heroSlides" role="group">
+<div class="hero-slide hero-slide-ferias active" data-cor="#F5C400">
+<div class="eyebrow">De 11 a 30 de janeiro</div>
+<h2>Curso de <span class="script">Férias</span> 2027</h2>
+<table aria-label="Grade do Curso de Férias 2027" class="hero-schedule"><tbody>
+<tr><th scope="row">Segunda e quarta</th><td><b>18h</b>Forró e bolero<br/><b>19h</b>Samba e salsa<br/><b>20h</b>Tango (iniciante)</td></tr>
+<tr><th scope="row">Terça e quinta</th><td><b>18h</b>Samba e salsa<br/><b>19h</b>Forró e bolero<br/><b>20h</b>Samba</td></tr>
+<tr><th scope="row">Sábado</th><td><b>14h</b>Forró e soltinho<br/><b>15h30</b>Bolero e samba</td></tr>
+</tbody></table>
+<p class="hero-price-note">1 módulo R$ 125 · 2 módulos R$ 228</p>
+<div class="hero-actions">
+<a class="btn btn-primary" href="https://wa.me/5531998777605?text=Ol%C3%A1%21%20Gostaria%20de%20saber%20mais%20sobre%20o%20Curso%20de%20F%C3%A9rias%20da%20Bliss%20no%20SESI%20Cultura." rel="noopener" target="_blank">Consultar Curso de Férias</a>
+<a class="btn btn-outline" href="#valores">Ver valores</a>
+</div>
+</div>
+<div class="hero-slide hero-slide-bliss" data-cor="#6C3EB8">
 <div class="eyebrow">Dança de salão em Belo Horizonte</div>
 <h1>Descubra a <span class="script">felicidade</span> de dançar.</h1>
 <p class="lead">Na Bliss, cada passo cria conexão, alegria e confiança. Aprenda dança de salão em um ambiente acolhedor, com turmas para diferentes níveis.</p>
 <div class="hero-actions">
 <a class="btn btn-primary btn-arrow" href="https://wa.me/5531998777605?text=Ol%C3%A1%21%20Gostaria%20de%20agendar%20uma%20aula%20experimental%20de%20dan%C3%A7a%20de%20sal%C3%A3o%20com%20a%20Bliss%20no%20SESI%20Cultura." rel="noopener" target="_blank">Agendar aula experimental</a>
 <a class="btn btn-outline" href="#ritmos">Conhecer os ritmos</a>
+</div>
+</div>
+<div class="hero-slide hero-slide-turmas" data-cor="#16B6C9">
+<div class="eyebrow">Turmas 2027</div>
+<h2>Coloque a dança na sua <span class="script">rotina.</span></h2>
+<p class="lead">Turmas de dança de salão a partir de R$ 133 por mês, com uma aula por semana. Matrícula: R$ 45.</p>
+<div class="hero-actions">
+<a class="btn btn-primary" href="#horarios">Ver horários</a>
+<a class="btn btn-outline" href="#valores">Ver valores</a>
+</div>
+</div>
+<div class="hero-slide hero-slide-saudades" data-cor="#F05A7E">
+<div class="eyebrow">Espetáculo 2026</div>
+<h2>Reviva o <span class="script">Saudades.</span></h2>
+<p class="lead">As fotos do nosso espetáculo já estão na galeria. Encontre a sua, amplie e baixe.</p>
+<div class="hero-actions">
+<a class="btn btn-primary" href="galeria/espetaculos/saudades-2026.html">Ver fotos do Saudades</a>
+<a class="btn btn-outline" href="galeria/index.html">Todos os espetáculos</a>
+</div>
 </div>
 </div>
 <div aria-label="Fotos dos espetáculos Bliss" class="hero-art reveal">
@@ -1871,11 +1986,17 @@
 <button aria-label="Foto anterior" class="hero-photo-arrow hero-photo-prev" id="heroPhotoPrev" type="button">‹</button>
 <button aria-label="Próxima foto" class="hero-photo-arrow hero-photo-next" id="heroPhotoNext" type="button">›</button>
 <div aria-hidden="true" class="hero-photo-dots" id="heroPhotoDots"></div>
+<button aria-label="Pausar o carrossel" class="hero-pause" id="heroPause" type="button">❚❚</button>
 </div>
 </div>
 </div>
 </section>
-<div aria-hidden="true" class="color-strip"><span></span><span></span><span></span><span></span></div>
+<nav aria-label="Escolher destaque" class="color-strip color-strip-nav" id="heroTabs">
+<button aria-current="true" type="button">Curso de Férias</button>
+<button type="button">Dance na Bliss</button>
+<button type="button">Turmas 2027</button>
+<button type="button">Espetáculo Saudades</button>
+</nav>
 <section class="section about" id="sobre">
 <div class="container about-grid">
 <div class="about-card reveal">
@@ -1936,7 +2057,7 @@
 <span aria-hidden="true" class="meter-button-top"></span>
 </button>
 </div>
-<small class="meter-tip">Pressione e segure para medir. Ao pressionar novamente, uma nova medição começa do zero.</small>
+<small class="meter-tip">Pressione e segure para medir. Ao pressionar novamente, o medidor continua de onde parou. Depois de encher, ele recomeça do zero.</small>
 </div>
 </div>
 </div>
@@ -2271,8 +2392,8 @@ function renderMeter(){
 
 function startMeterFill(){
   if(!meterButton || meterTimer) return;
-  /* Cada novo toque começa uma nova medição do zero — V39 */
-  meterValue = 0;
+  /* Continua de onde parou; só recomeça do zero depois de encher — V41 */
+  if(meterValue >= 100) meterValue = 0;
   renderMeter();
   meterButton.classList.add('is-pressed');
   meterTimer=setInterval(()=>{
@@ -2426,6 +2547,7 @@ async function heroDiscoverShowItems(show){
 let heroItems=[];
 let heroPhotoIndex=0;
 let heroPhotoAuto=null;
+let heroPaused=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let heroLoading=false;
 
 function makeHeroSlide(item,index){
@@ -2592,6 +2714,7 @@ async function showHeroPhoto(index){
 }
 
 function startHeroPhotoAuto(){
+  if(heroPaused)return;
   if(heroPhotoAuto)clearInterval(heroPhotoAuto);
 
   heroPhotoAuto=setInterval(()=>{
@@ -2674,6 +2797,60 @@ if(heroPhotoCarousel){
 }
 
 initHeroPhotoCarousel();
+
+/* Carrossel de destaques por cor no topo — V41 */
+(()=>{
+  const hero=document.getElementById('inicio');
+  const box=document.getElementById('heroSlides');
+  const slides=[...box.querySelectorAll('.hero-slide')];
+  const tabs=[...document.querySelectorAll('#heroTabs button')];
+  const pause=document.getElementById('heroPause');
+  const INTERVALO=8000;
+  let atual=0,timer=null,mouseDentro=false,toqueX=null,toqueY=null;
+
+  function agendar(){
+    clearTimeout(timer);
+    if(heroPaused)return;
+    timer=setTimeout(()=>{
+      if(mouseDentro||document.hidden||box.contains(document.activeElement)){agendar();return;}
+      mostrar(atual+1);
+    },INTERVALO);
+  }
+  function mostrar(n){
+    atual=(n+slides.length)%slides.length;
+    slides.forEach((slide,i)=>slide.classList.toggle('active',i===atual));
+    tabs.forEach((tab,i)=>i===atual?tab.setAttribute('aria-current','true'):tab.removeAttribute('aria-current'));
+    hero.style.setProperty('--hero-cor',slides[atual].dataset.cor);
+    agendar();
+  }
+  function atualizarPausa(){
+    pause.textContent=heroPaused?'▶':'❚❚';
+    pause.setAttribute('aria-label',heroPaused?'Continuar o carrossel':'Pausar o carrossel');
+  }
+
+  tabs.forEach((tab,i)=>tab.addEventListener('click',()=>{
+    mostrar(i);
+    if(hero.getBoundingClientRect().top<-120)hero.scrollIntoView();
+  }));
+  pause.addEventListener('click',()=>{
+    heroPaused=!heroPaused;
+    if(heroPaused)stopHeroPhotoAuto();else startHeroPhotoAuto();
+    atualizarPausa();
+    agendar();
+  });
+  box.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')mouseDentro=true;});
+  box.addEventListener('pointerleave',()=>{mouseDentro=false;});
+  box.addEventListener('touchstart',e=>{toqueX=e.touches[0].clientX;toqueY=e.touches[0].clientY;},{passive:true});
+  box.addEventListener('touchend',e=>{
+    if(toqueX===null)return;
+    const dx=e.changedTouches[0].clientX-toqueX,dy=e.changedTouches[0].clientY-toqueY;
+    toqueX=null;
+    if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)mostrar(atual+(dx<0?1:-1));
+  },{passive:true});
+
+  atualizarPausa();
+  mostrar(0);
+})();
 </script>
 </body>
 </html>
